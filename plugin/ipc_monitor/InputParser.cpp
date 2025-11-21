@@ -34,6 +34,20 @@ const std::string NPU_MONITOR_STOP_KEY = "NPU_MONITOR_STOP";
 const std::string NPU_MONITOR_SAVE_PATH = "NPU_MONITOR_LOG_FILE";
 const std::string NPU_MONITOR_EXPORT_TYPE = "NPU_MONITOR_EXPORT_TYPE";
 
+const std::string SYSTRACE_START_KEY = "SYSTRACE_START";
+const std::string SYSTRACE_STOP_KEY = "SYSTRACE_STOP";
+const std::string SYSTRACE_SAVE_PATH = "SYSTRACE_LOG_FILE";
+const std::string SYSTRACE_EVENT_TYPE = "EVENT_TYPE";
+const std::string SYSTRACE_FRAMEWORK_LIST_PATH = "FRAMEWORK_LIST_PATH";
+const std::string SYSTRACE_CPU_LIST = "CPU_LIST";
+
+const std::unordered_set <std::string> validEventTypes = {
+        "framework",
+        "cpu",
+        "mem",
+        "lock",
+};
+
 const std::unordered_map<std::string, msptiActivityKind> kindStrMap = {
     {"Marker", MSPTI_ACTIVITY_KIND_MARKER},
     {"Kernel", MSPTI_ACTIVITY_KIND_KERNEL},
@@ -101,6 +115,56 @@ std::unordered_map<std::string, Rule> rules = {
     {NPU_MONITOR_EXPORT_TYPE, {true, isValidExportType, "valid values: DB/Jsonl"}},
 };
 
+bool isValidEventType(const std::string &s) {
+    if (s.empty()) return true;
+    auto types = split(s, ',');
+    return std::all_of(types.begin(), types.end(), [](const std::string &type) {
+        return validEventTypes.count(type) > 0;
+    });
+}
+
+bool isValidCpuList(const std::string &s) {
+    if (s.empty()) return true;
+    auto cpus = split(s, ',');
+    return std::all_of(cpus.begin(), cpus.end(), [](const std::string &cpu) {
+        return isUint32(cpu);
+    });
+}
+
+const std::unordered_map <std::string, Rule> sysTraceRules = {
+        {SYSTRACE_START_KEY,           {true,  isBool,      "valid values: true/True, false/False (systrace start switch)"}},
+        {SYSTRACE_STOP_KEY,            {true,  isBool,      "valid values: true/True, false/False (systrace stop switch)"}},
+        {SYSTRACE_SAVE_PATH,           {true,  isValidPath, "valid path for systrace output (max length 4096 characters)"}},
+        {SYSTRACE_EVENT_TYPE,          {false, isValidEventType,
+                                                            "valid values: framework, cpu, mem, lock"}},
+        {SYSTRACE_FRAMEWORK_LIST_PATH, {false, isValidPath,
+                                                            "valid path for framework list (max length 4096 characters, optional)"}},
+        {SYSTRACE_CPU_LIST,            {false, isValidCpuList,
+                                                            "valid CPU cores (comma-separated uint32, e.g., \"0,1,2\")"}}
+};
+
+std::set <uint32_t> str2CpuList(const std::string &cpuStr) {
+    std::set <uint32_t> cpus;
+    if (cpuStr.empty()) return cpus;
+    auto cpuStrList = split(cpuStr, ',');
+    for (const auto &s: cpuStrList) {
+        uint32_t cpu;
+        Str2Uint32(cpu, s);
+        cpus.insert(cpu);
+    }
+    return cpus;
+}
+
+std::set <std::string> str2EventTypes(const std::string &eventStr) {
+    std::set <std::string> events;
+    if (eventStr.empty()) return events;
+    auto eventList = split(eventStr, ',');
+    for (const auto &e: eventList) {
+        events.insert(e);
+    }
+    return events;
+}
+
 bool validateArgs(const std::unordered_map<std::string, std::string>& args,
                   const std::unordered_map<std::string, Rule>& rules)
 {
@@ -153,5 +217,41 @@ MsptiMonitorCfg InputParser::DynoLogGetOpts(std::unordered_map<std::string, std:
     Str2Bool(endSwitch, cmd[NPU_MONITOR_STOP_KEY]);
     return {activityKinds, reportTimes, startSwitch, endSwitch, true, cmd[NPU_MONITOR_SAVE_PATH], cmd[NPU_MONITOR_EXPORT_TYPE]};
 }
+
+SysTraceCfg InputParser::DynoLogGetSysTraceOpts(std::unordered_map <std::string, std::string> &cmd) {
+    if (!validateArgs(cmd, sysTraceRules)) {
+        return {false, false, false, "", {}, "", {}};
+    }
+
+    bool traceStart = false;
+    Str2Bool(traceStart, cmd[SYSTRACE_START_KEY]);
+    bool traceStop = false;
+    Str2Bool(traceStop, cmd[SYSTRACE_STOP_KEY]);
+
+    bool isTracing = false;
+    if (traceStart && !traceStop) {
+        isTracing = true;
+    }
+
+    std::string eventTypeStr = cmd.count(SYSTRACE_EVENT_TYPE) ? cmd[SYSTRACE_EVENT_TYPE] : "";
+    std::set <std::string> eventTypes = str2EventTypes(eventTypeStr);
+
+    std::string frameworkPath = cmd.count(SYSTRACE_FRAMEWORK_LIST_PATH) ? cmd[SYSTRACE_FRAMEWORK_LIST_PATH]
+                                                                        : "";
+
+    std::string cpuListStr = cmd.count(SYSTRACE_CPU_LIST) ? cmd[SYSTRACE_CPU_LIST] : "";
+    std::set <uint32_t> cpuList = str2CpuList(cpuListStr);
+
+    return {
+            traceStart,
+            traceStop,
+            isTracing,
+            cmd[SYSTRACE_SAVE_PATH],
+            eventTypes,
+            frameworkPath,
+            cpuList
+    };
+}
+
 } // namespace ipc_monitor
 } // namespace dynolog_npu
