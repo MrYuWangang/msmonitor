@@ -34,6 +34,22 @@ const std::string NPU_MONITOR_STOP_KEY = "NPU_MONITOR_STOP";
 const std::string NPU_MONITOR_SAVE_PATH = "NPU_MONITOR_LOG_FILE";
 const std::string NPU_MONITOR_EXPORT_TYPE = "NPU_MONITOR_EXPORT_TYPE";
 
+// 新增 SysTrace 专属参数键名
+const std::string SYSTRACE_START_KEY = "SYSTRACE_START";
+const std::string SYSTRACE_STOP_KEY = "SYSTRACE_STOP";
+const std::string SYSTRACE_SAVE_PATH = "SYSTRACE_LOG_FILE";
+const std::string SYSTRACE_EVENT_TYPE = "EVENT_TYPE";
+const std::string SYSTRACE_FRAMEWORK_LIST_PATH = "FRAMEWORK_LIST_PATH";
+const std::string SYSTRACE_CPU_LIST = "CPU_LIST";
+
+// 新增 定义 SYSTRACE_EVENT_TYPE 允许的合法值
+const std::unordered_set <std::string> validEventTypes = {
+        "Framework",
+        "CPU",
+        "MEM",
+        "LOCK",
+};
+
 const std::unordered_map<std::string, msptiActivityKind> kindStrMap = {
     {"Marker", MSPTI_ACTIVITY_KIND_MARKER},
     {"Kernel", MSPTI_ACTIVITY_KIND_KERNEL},
@@ -101,6 +117,61 @@ std::unordered_map<std::string, Rule> rules = {
     {NPU_MONITOR_EXPORT_TYPE, {true, isValidExportType, "valid values: DB/Jsonl"}},
 };
 
+// 新增：校验 EVENT_TYPE（支持逗号分隔的多个事件类型，如"sched,irq"）
+bool isValidEventType(const std::string &s) {
+    if (s.empty()) return true;
+    auto types = split(s, ',');
+    return std::all_of(types.begin(), types.end(), [](const std::string &type) {
+        return validEventTypes.count(type) > 0;
+    });
+}
+
+// 新增：校验 CPU_LIST（格式为逗号分隔的正整数，如"0,1,2"）
+bool isValidCpuList(const std::string &s) {
+    if (s.empty()) return true;
+    auto cpus = split(s, ',');
+    return std::all_of(cpus.begin(), cpus.end(), [](const std::string &cpu) {
+        return isUint32(cpu);
+    });
+}
+
+// 新增 SysTrace 参数校验规则
+const std::unordered_map <std::string, Rule> sysTraceRules = {
+        {SYSTRACE_START_KEY,           {true,  isBool,      "valid values: true/True, false/False (systrace start switch)"}},
+        {SYSTRACE_STOP_KEY,            {true,  isBool,      "valid values: true/True, false/False (systrace stop switch)"}},
+        {SYSTRACE_SAVE_PATH,           {true,  isValidPath, "valid path for systrace output (max length 4096 characters)"}},
+        {SYSTRACE_EVENT_TYPE,          {false, isValidEventType,
+                                                            "valid values: Framework, CPU, MEM, LOCK"}},
+        {SYSTRACE_FRAMEWORK_LIST_PATH, {false, isValidPath,
+                                                            "valid path for framework list (max length 4096 characters, optional)"}},
+        {SYSTRACE_CPU_LIST,            {false, isValidCpuList,
+                                                            "valid CPU cores (comma-separated uint32, e.g., \"0,1,2\")"}}
+};
+
+// 新增：将字符串转换为CPU核心集合（如"0,1,2" -> {0,1,2}）
+std::set <uint32_t> str2CpuList(const std::string &cpuStr) {
+    std::set <uint32_t> cpus;
+    if (cpuStr.empty()) return cpus;
+    auto cpuStrList = split(cpuStr, ',');
+    for (const auto &s: cpuStrList) {
+        uint32_t cpu;
+        Str2Uint32(cpu, s);
+        cpus.insert(cpu);
+    }
+    return cpus;
+}
+
+// 新增：将字符串转换为事件类型集合（如"Framework,CPU" -> {"Framework", "CPU"}）
+std::set <std::string> str2EventTypes(const std::string &eventStr) {
+    std::set <std::string> events;
+    if (eventStr.empty()) return events;
+    auto eventList = split(eventStr, ',');
+    for (const auto &e: eventList) {
+        events.insert(e);
+    }
+    return events;
+}
+
 bool validateArgs(const std::unordered_map<std::string, std::string>& args,
                   const std::unordered_map<std::string, Rule>& rules)
 {
@@ -153,5 +224,47 @@ MsptiMonitorCfg InputParser::DynoLogGetOpts(std::unordered_map<std::string, std:
     Str2Bool(endSwitch, cmd[NPU_MONITOR_STOP_KEY]);
     return {activityKinds, reportTimes, startSwitch, endSwitch, true, cmd[NPU_MONITOR_SAVE_PATH], cmd[NPU_MONITOR_EXPORT_TYPE]};
 }
+
+// 新增 SysTrace 参数解析实现
+SysTraceCfg InputParser::DynoLogGetSysTraceOpts(std::unordered_map <std::string, std::string> &cmd) {
+    // 校验 SysTrace 输入参数）
+    if (!validateArgs(cmd, sysTraceRules)) {
+        return {false, false, false, "", {}, "", {}}; // 校验失败返回默认无效配置
+    }
+
+    // 解析启动/停止开关
+    bool traceStart = false;
+    Str2Bool(traceStart, cmd[SYSTRACE_START_KEY]);
+    bool traceStop = false;
+    Str2Bool(traceStop, cmd[SYSTRACE_STOP_KEY]);
+
+    // 初始化运行状态：根据开关逻辑设置初始状态
+    bool isTracing = false;
+    if (traceStart && !traceStop) {
+        isTracing = true; // 启动开关打开且停止开关关闭时，初始状态为运行中
+    }
+
+    // 解析新增参数
+    std::string eventTypeStr = cmd.count(SYSTRACE_EVENT_TYPE) ? cmd[SYSTRACE_EVENT_TYPE] : "";
+    std::set <std::string> eventTypes = str2EventTypes(eventTypeStr);
+
+    std::string frameworkPath = cmd.count(SYSTRACE_FRAMEWORK_LIST_PATH) ? cmd[SYSTRACE_FRAMEWORK_LIST_PATH]
+                                                                        : "";
+
+    std::string cpuListStr = cmd.count(SYSTRACE_CPU_LIST) ? cmd[SYSTRACE_CPU_LIST] : "";
+    std::set <uint32_t> cpuList = str2CpuList(cpuListStr);
+
+    // 返回包含新增参数的配置
+    return {
+            traceStart,
+            traceStop,
+            isTracing,
+            cmd[SYSTRACE_SAVE_PATH],
+            eventTypes,
+            frameworkPath,
+            cpuList
+    };
+}
+
 } // namespace ipc_monitor
 } // namespace dynolog_npu

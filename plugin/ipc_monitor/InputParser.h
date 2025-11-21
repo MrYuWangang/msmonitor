@@ -35,10 +35,22 @@ struct MsptiMonitorCfg {
     std::string export_type;
 };
 
+// 新增 SysTrace 配置结构体
+struct SysTraceCfg {
+    bool traceStart;       // SysTrace 启动开关
+    bool traceStop;        // SysTrace 停止开关
+    bool isTracing;        // SysTrace 运行状态标识
+    std::string savePath;  // 日志保存路径
+    std::set<std::string> eventTypes;  // 事件类型集合
+    std::string frameworkListPath;      // 关键事件采集函数路径
+    std::set<uint32_t> cpuList;         // CPU核心集合
+};
 
 class InputParser : public Singleton<InputParser> {
 public:
     MsptiMonitorCfg DynoLogGetOpts(std::unordered_map<std::string, std::string>& cmd);
+    // 新增 SysTrace 参数解析方法
+    SysTraceCfg DynoLogGetSysTraceOpts(std::unordered_map<std::string, std::string>& cmd);
 };
 
 } // namespace ipc_monitor
