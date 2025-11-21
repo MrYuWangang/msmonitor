@@ -20,6 +20,7 @@
 #include "NpuIpcClient.h"
 #include "singleton.h"
 #include "InputParser.h"
+#include "systrace_monitor/SystraceMonitor.h"
 
 namespace dynolog_npu {
 namespace ipc_monitor {
@@ -33,6 +34,8 @@ public:
     ErrCode DealMonitorReq(MsptiMonitorCfg& cmd);
     std::string Poll() override;
     void EnableMsptiMonitor(std::unordered_map<std::string, std::string>& cfg_map);
+    void EnableSysTrace(std::unordered_map<std::string, std::string>& cfg_map);
+    ErrCode DealSysTraceReq(SysTraceCfg& cmd);
     void Finalize();
     void UpdateNpuStatus(const NpuStatus& status, const std::string& msgType);
     void SetNpuId(int id) override

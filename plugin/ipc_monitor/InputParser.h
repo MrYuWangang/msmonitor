@@ -35,10 +35,20 @@ struct MsptiMonitorCfg {
     std::string export_type;
 };
 
+struct SysTraceCfg {
+    bool traceStart;
+    bool traceStop;
+    bool isTracing;
+    std::string savePath;
+    std::set<std::string> eventTypes;
+    std::string frameworkListPath;
+    std::set<uint32_t> cpuList;
+};
 
 class InputParser : public Singleton<InputParser> {
 public:
     MsptiMonitorCfg DynoLogGetOpts(std::unordered_map<std::string, std::string>& cmd);
+    SysTraceCfg DynoLogGetSysTraceOpts(std::unordered_map<std::string, std::string>& cmd);
 };
 
 } // namespace ipc_monitor
