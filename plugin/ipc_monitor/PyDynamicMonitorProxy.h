@@ -102,6 +102,11 @@ public:
             DynoLogNpuMonitor::GetInstance()->UpdateNpuStatus(npuStatus, MSG_TYPE_TRACE_STATUS);
         }
     }
+
+    void EnableSysTrace(std::unordered_map<std::string, std::string>& config_map)
+    {
+        DynoLogNpuMonitor::GetInstance()->EnableSysTrace(config_map);
+    }
 private:
     MonitorBase *monitor_ = nullptr;
 };

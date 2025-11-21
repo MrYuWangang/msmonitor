@@ -19,6 +19,7 @@
 #include <iterator>
 #include "utils.h"
 #include "MsptiMonitor.h"
+#include "systrace_monitor/SystraceMonitor.h"
 
 namespace dynolog_npu {
 namespace ipc_monitor {
@@ -133,6 +134,23 @@ void DynoLogNpuMonitor::EnableMsptiMonitor(std::unordered_map<std::string, std::
         UpdateNpuStatus(npuStatus, MSG_TYPE_MONITOR_STATUS);
     }
 }
+ErrCode DynoLogNpuMonitor::DealSysTraceReq(SysTraceCfg& cmd) {
+    auto sysTraceMonitor = SystraceMonitor::GetInstance();
+    if (cmd.traceStop) {
+        if (sysTraceMonitor->IsStarted()) {
+            sysTraceMonitor->Stop();
+        }
+        return ErrCode::SUC;
+    }
+    if (cmd.traceStart && !sysTraceMonitor->IsStarted()) {
+        if (!cmd.savePath.empty() && !sysTraceMonitor->CheckAndSetSavePath(cmd.savePath)) {
+            LOG(ERROR) << "Invalid SysTrace log path, start failed";
+            return ErrCode::PERMISSION;
+        }
+        sysTraceMonitor->Start(cmd.savePath);
+    }
+    return ErrCode::SUC;
+}
 
 void DynoLogNpuMonitor::Finalize()
 {
@@ -145,6 +163,15 @@ void DynoLogNpuMonitor::UpdateNpuStatus(const NpuStatus& status, const std::stri
     if (!res) {
         LOG(WARNING) << "Send NPU status failed: msgType=" << msgType;
     }
+}
+
+void DynoLogNpuMonitor::EnableSysTrace(std::unordered_map<std::string, std::string>& cfg_map) {
+    auto cmd = InputParser::GetInstance()->DynoLogGetSysTraceOpts(cfg_map);
+    auto ans = DealSysTraceReq(cmd);
+    if (ans != ErrCode::SUC) {
+        LOG(ERROR) << "Deal SysTrace request failed, because" << IPC_ERROR(ans);
+    }
+    UpdateNpuStatus(static_cast<int32_t>(SystraceMonitor::GetInstance()->IsStarted()) , MSG_TYPE_SYS_STATUS);  // 新增 MSG_TYPE_SYSTRACE_STATUS 常量
 }
 } // namespace ipc_monitor
 } // namespace dynolog_npu
