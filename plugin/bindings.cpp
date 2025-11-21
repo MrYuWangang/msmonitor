@@ -40,4 +40,7 @@ PYBIND11_MODULE(IPCMonitor_C, m) {
     m.def("update_profiler_status", [](std::unordered_map<std::string, std::string>& status) -> void {
         dynolog_npu::ipc_monitor::PyDynamicMonitorProxy::GetInstance()->UpdateProfilerStatus(status);
     }, py::arg("status"));
+    m.def("enable_dyno_sys_trace", [](std::unordered_map<std::string, std::string>& config_map) -> void {
+        dynolog_npu::ipc_monitor::PyDynamicMonitorProxy::GetInstance()->EnableSysTrace(config_map);
+    }, py::arg("config_map"));
 }
