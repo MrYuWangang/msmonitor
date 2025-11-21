@@ -48,3 +48,7 @@ class PyDynamicMonitorProxy:
     @classmethod
     def update_profiler_status(cls, status: dict):
         ipcMonitor_C_module.update_profiler_status(status)
+
+    @classmethod
+    def enable_dyno_sys_trace(cls, config_map: dict):
+        ipcMonitor_C_module.enable_dyno_sys_trace(config_map)
