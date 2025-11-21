@@ -39,6 +39,8 @@ const std::string MSG_TYPE_TRACE_STATUS = "npuTraceStatus";
 const std::string MSG_TYPE_MONITOR_STATUS = "npuMonitorStatus";
 const std::string MSG_TYPE_DATA = "data";
 
+const std::string MSG_TYPE_SYS_STATUS = "sysTraceStatus";
+
 // 状态上报信息
 const std::string PROFILER_STATUS = "profiler_status";
 const std::string CURRENT_STEP = "current_step";
