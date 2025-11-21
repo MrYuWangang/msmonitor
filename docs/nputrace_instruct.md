@@ -1,4 +1,4 @@
-# nputrace特性
+# nputrace
 
 nputrace通过dyno CLI中的nputrace子命令开启：
 
@@ -50,7 +50,7 @@ nputrace的SUBCOMMANDS（子命令）选项如下：
 
 ## nputrace使用方法
 
-Step 1：拉起dynolog daemon进程，详细介绍请参考[dynolog介绍](./dynolog.md)
+Step 1：拉起dynolog daemon进程，详细介绍请参考[dynolog](./dynolog_instruct.md)。
 
 - 示例
 ```bash

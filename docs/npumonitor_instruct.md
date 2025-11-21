@@ -1,4 +1,4 @@
-# npu-monitor特性
+# npu-monitor
 
 npu-monitor通过dyno CLI中的npu-monitor子命令开启：
 
@@ -30,7 +30,7 @@ npu-monitor的SUBCOMMANDS（子命令）选项如下：
 
 ## npu-monitor使用方法
 
-Step 1： 拉起dynolog daemon进程，详细介绍请参考[dynolog介绍](./dynolog.md)
+Step 1： 拉起dynolog daemon进程，详细介绍请参考[dynolog](./dynolog_instruct.md)。
 
 - 示例
 ```bash
@@ -58,7 +58,7 @@ Step 4：设置LD_PRELOAD使能MSPTI
 ```bash
 # 示例：export LD_PRELOAD=/usr/local/Ascend/ascend-toolkit/latest/lib64/libmspti.so
 export LD_PRELOAD=<CANN toolkit安装路径>/ascend-toolkit/latest/lib64/libmspti.so
- ```
+```
 
 Step 5：拉起训练/推理任务
 ```bash

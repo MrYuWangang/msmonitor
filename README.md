@@ -5,16 +5,16 @@ MindStudio-Monitor（msmonitor）是MindStudio推出的一站式在线监控工�
 1. **npu-monitor功能**：轻量常驻后台，监控关键算子耗时
 2. **nputrace功能**：获取到框架、CANN以及device的详细性能数据
 
-![msMonitor](./docs/resources/msMonitor.png)  
+![msMonitor](./docs/figures/msMonitor.png)  
 
 如上图所示msMonitor分为三部分： 
-1. **Dynolog daemon**：dynolog守护进程，每个节点只有一个守护进程，负责接收dyno CLI的RPC请求、触发nputrace和npu-monitor功能、上报数据的处理以及最终数据的展示，dynolog的详细介绍请参考[dynolog介绍](./docs/dynolog.md)
-2. **Dyno CLI**：dyno客户端，为用户提供nputrace和npu-monitor子命令，任意节点都可以安装，dyno的详细介绍请参考[dyno介绍](./docs/dyno.md)
+1. **Dynolog daemon**：dynolog守护进程，每个节点只有一个守护进程，负责接收dyno CLI的RPC请求、触发nputrace和npu-monitor功能、上报数据的处理以及最终数据的展示，dynolog的详细介绍请参见[dynolog](./docs/dynolog_instruct.md)。
+2. **Dyno CLI**：dyno客户端，为用户提供nputrace和npu-monitor子命令，任意节点都可以安装，dyno的详细介绍请参见[dyno](./docs/dyno_instruct.md)。
 3. **MSPTI Monitor**：基于MSPTI实现的监控子模块，通过调用MSPTI的API获取性能数据，并上报给Dynolog daemon。
 
 
 ## 💻 版本说明
-msMonitor由三个文件组成，其中dyno和dynolog可以被打包为deb包或者rpm包。最新的预编译安装包和版本依赖请查看[msMonitor release](./docs/release_notes.md)。目前msMonitor支持在[PyTorch](https://gitcode.com/Ascend/pytorch)框架和[MindSpore](https://www.mindspore.cn/)框架上运行。 
+msMonitor由三个文件组成，其中dyno和dynolog可以被打包为deb包或者rpm包。最新的预编译安装包和版本依赖请参见《[版本说明](./docs/release_notes.md)》。目前msMonitor支持在[PyTorch](https://gitcode.com/Ascend/pytorch)框架和[MindSpore](https://www.mindspore.cn/)框架上运行。 
 
 | 文件名                                                                                                  | 用途                                                                                                                | 
 |------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
@@ -24,10 +24,10 @@ msMonitor由三个文件组成，其中dyno和dynolog可以被打包为deb包或
 
 ## 🚀 快速上手
 ### Step 1: 安装
-请参见[msMonitor安装手册](./docs/install.md)，安装msMonitor工具，推荐使用下载软件包安装。
+请参见[msMonitor安装指南](./docs/install_guide.md)，安装msMonitor工具，推荐使用下载软件包安装。
 
 ### Step 2: 运行
-npu-monitor和nputrace功能详细说明请参考[特性介绍](#-特性介绍)章节，下面介绍msMonitor常见的使用场景：
+npu-monitor和nputrace功能详细说明请参见[特性介绍](#📖 特性介绍)章节，下面介绍msMonitor常见的使用场景：
 1. 先使用npu-monitor功能获取关键算子耗时
 2. 当发现监控到关键算子耗时劣化，使用nputrace功能采集详细性能数据做分析
 
@@ -99,14 +99,15 @@ dyno --certs-dir /home/client_certs nputrace status
 
 ### 📈 npu-monitor特性
 npu-monitor特性为用户提供轻量化监控关键指标的能力，npu-monitor基于[MSPTI](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0021.html)开发，用户可以通过npu-monitor查看模型运行时的计算、通信算子执行耗时。
-具体使用方式请参考[npu-monitor使用方式](./docs/npumonitor.md)，MindSpore框架下使用方式请参考[MindSpore框架下msMonitor的使用方法](./docs/mindspore_adapter.md)。
+具体使用方式请参见[npu-monitor](./docs/npumonitor_instruct.md)，MindSpore框架下使用方式请参见[MindSpore框架下msMonitor的使用方法](./docs/mindspore_adapter_instruct.md)。
 
 ### 📊 nputrace特性
 nputrace特性为用户提供动态触发AI框架（[Ascend PyTorch Profiler](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0090.html)、[MindSpore Profiler](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0087.html)）采集解析的能力，即实现模型拉起后不需要中断模型运行，可多次触发不同配置Profiler采集解析。采集的性能数据可以使用[MindStudio Insight](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/GUI_baseddevelopmenttool/msascendinsightug/Insight_userguide_0002.html)进行可视化，效果图如下。
-具体使用方式请参考[nputrace使用方式](./docs/nputrace.md)，MindSpore框架下使用方式请参考[MindSpore框架下msMonitor的使用方法](./docs/mindspore_adapter.md)
-![MindStudio Insight TimeLine可视化效果图](./docs/resources/mindstudio_insight.png)
+具体使用方式请参见[nputrace使用方式](./docs/nputrace.md)，MindSpore框架下使用方式请参见[MindSpore框架下msMonitor的使用方法](./docs/mindspore_adapter.md)。
+![MindStudio Insight TimeLine可视化效果图](./docs/figures/mindstudio_insight.png)
 
 ## 🔒 安全声明
-[mstt安全声明](../security_statement/mstt安全声明.md)
+安全声明
+
 ## ❓ FAQ
 [msMonitor FAQ](./docs/faq.md)
