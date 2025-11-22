@@ -9,7 +9,7 @@ DAYS_VALID=3650
 SERVER_CN="localhost"
 SERVER_SAN="DNS:localhost,IP:127.0.0.1"
 CLIENT_CN="client"
-
+echo "test"
 # Check if openssl is installed
 if ! command -v openssl &> /dev/null; then
     echo "Error: openssl is not installed. Please install it first."
