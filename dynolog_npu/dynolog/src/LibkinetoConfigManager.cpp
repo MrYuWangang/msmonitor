@@ -357,6 +357,8 @@ void LibkinetoConfigManager::updateNpuStatus(const NpuStatus& status,const std::
         npuTraceStatus_ = status;
     } else if (msgType == kLibkinetoMonitorStatus) {
         npuMonitorStatus_ = status;
+    } else if (msgType == kLibkinetoSysTraceStatus) {
+        sysTraceStatus_ = status;
     }
 }
 
@@ -370,6 +372,12 @@ NpuStatus LibkinetoConfigManager::getNpuMonitorStatus() const
 {
     std::lock_guard<std::mutex> guard(mutex_);
     return npuMonitorStatus_;
+}
+
+NpuStatus LibkinetoConfigManager::getSysTraceStatus() const
+{
+    std::lock_guard<std::mutex> guard(mutex_);
+    return sysTraceStatus_;
 }
 
 } // namespace dynolog

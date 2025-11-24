@@ -107,6 +107,12 @@ void IPCMonitor::processMsg(std::unique_ptr<ipcfabric::Message> msg)
             kLibkinetoMonitorStatus.data(),
             kLibkinetoMonitorStatus.size()) == 0) {
         updateLibkinetoStatus(std::move(msg), kLibkinetoMonitorStatus);
+    } else if (
+        memcmp( // NOLINT(facebook-security-vulnerable-memcmp)
+            msg->metadata.type,
+            kLibkinetoSysTraceStatus.data(),
+            kLibkinetoSysTraceStatus.size()) == 0) {
+        updateLibkinetoStatus(std::move(msg), kLibkinetoSysTraceStatus);
     } else {
         LOG(ERROR) << "TYPE UNKOWN: " << msg->metadata.type;
     }

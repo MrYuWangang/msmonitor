@@ -31,6 +31,7 @@ use commands::nputrace::NpuTraceConfig;
 use commands::nputrace::NpuTraceOptions;
 use commands::nputrace::NpuTraceTriggerConfig;
 use commands::npumonitor::NpuMonitorConfig;
+use commands::systrace::SysTraceConfig;
 use commands::path::PathUtils;
 use commands::utils;
 use commands::*;
@@ -129,6 +130,48 @@ fn parse_iterations(src: &str) -> Result<i64, String> {
         return Err("Must be a positive integer".to_string());
     }
     Ok(iterations)
+}
+
+fn parse_cpu_list(src: &str) -> Result<String, String> {
+    if src.trim().is_empty() {
+        return Ok(String::new());
+    }
+
+    let parts: Vec<&str> = src.split(',').map(|s| s.trim()).collect();
+
+    // Store valid CPU numbers to avoid duplication
+    let mut cpu_set = HashSet::new();
+
+    for part in parts {
+        if part.contains('-') {
+            // integer ranges
+            let range: Vec<&str> = part.split('-').collect();
+            if range.len() != 2 {
+                return Err(format!("Invalid range format: {}", part));
+            }
+            let start = range[0].parse::<i32>().map_err(|_| format!("Invalid number: {}", range[0]))?;
+            let end = range[1].parse::<i32>().map_err(|_| format!("Invalid number: {}", range[1]))?;
+            if start > end {
+                return Err(format!("Start of range must be <= end: {}", part));
+            }
+            for cpu in start..=end {
+                cpu_set.insert(cpu);
+            }
+        } else {
+            // single integer
+            let cpu = part.parse::<i32>().map_err(|_| format!("Invalid number: {}", part))?;
+            cpu_set.insert(cpu);
+        }
+    }
+
+    let mut sorted_cpus: Vec<i32> = cpu_set.into_iter().collect();
+    sorted_cpus.sort();
+    let result = sorted_cpus
+        .into_iter()
+        .map(|n| n.to_string())
+        .collect::<Vec<String>>()
+        .join(",");
+    Ok(result)
 }
 
 #[derive(Debug, Parser)]
@@ -244,6 +287,27 @@ enum Command {
         /// Export type for NPU monitor.
         #[clap(long, value_parser = ["DB", "Jsonl"], default_value = "DB")]
         export_type: String,
+    },
+    /// Systrace
+    Systrace {
+        /// Start sysTrace.
+        #[clap(long, action)]
+        systrace_start: bool,
+        /// Stop sysTrace.
+        #[clap(long, action)]
+        systrace_stop: bool,
+        /// The collection scope of the host side collection framework layer and system layer
+        #[clap(long, value_parser = ["framework", "cpu", "mem", "lock"], default_value = "framework")]
+        event_type: String,
+        /// This file controls the scope of framework key event collection
+        #[clap(long, default_value = "/etc/systrace/config/PyFuncList")]
+        framework_list_path: String,
+        /// CPU range or list, not specified or empty means all CPUs. e.g., "0-3" or "1,2,3"
+        #[clap(long, value_parser = parse_cpu_list, default_value = "")]
+        cpu_list: String,
+        /// Log file for sysTrace.
+        #[clap(long, default_value = "")]
+        log_file: String,
     }
 }
 
@@ -767,6 +831,27 @@ fn main() -> Result<()> {
                 export_type
             };
             npumonitor::run_npumonitor(client, npu_mon_config)
+        }
+        Command::Systrace {
+            systrace_start,
+            systrace_stop,
+            event_type,
+            framework_list_path,
+            cpu_list,
+            log_file,
+        } => {
+            if !log_file.is_empty() && !PathUtils::check_dir(&log_file, false, false) {
+                return Err(anyhow!("--log-file must be a valid directory!"));
+            }
+            let sys_trace_config = SysTraceConfig {
+                systrace_start,
+                systrace_stop,
+                event_type,
+                framework_list_path,
+                cpu_list,
+                log_file
+            };
+            systrace::run_systrace(client, sys_trace_config)
         }
         // ... add new commands here
     }
