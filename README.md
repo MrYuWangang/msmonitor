@@ -107,7 +107,7 @@ nputrace特性为用户提供动态触发AI框架（[Ascend PyTorch Profiler](ht
 ![MindStudio Insight TimeLine可视化效果图](./docs/zh/figures/mindstudio_insight.png)
 
 ## 🔒 安全声明
-安全声明
+[msmonitor安全声明](./docs/zh/security_statement.md)
 
 ## ❓ FAQ
-[msMonitor FAQ](./docs/faq.md)
+[msMonitor FAQ](./docs/zh/faq.md)
