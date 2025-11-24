@@ -106,8 +106,14 @@ nputrace特性为用户提供动态触发AI框架（[Ascend PyTorch Profiler](ht
 具体使用方式请参见[nputrace](./docs/zh/nputrace_instruct.md)，MindSpore框架下使用方式请参见[MindSpore框架下msMonitor的使用方法](./docs/zh/mindspore_adapter_instruct.md)。
 ![MindStudio Insight TimeLine可视化效果图](./docs/zh/figures/mindstudio_insight.png)
 
-## 🔒 安全声明
-安全声明
-
 ## ❓ FAQ
-[msMonitor FAQ](./docs/faq.md)
+[msMonitor FAQ](./docs/zh/faq.md)
+
+## 🔒 安全声明
+[msmonitor安全声明](./docs/zh/security_statement.md)
+
+## 📑 开源软件声明
+[msmonitor开源软件声明](./Third_Party_Open_Source_Software_Notice)
+
+## 🔑 License
+[msmonitor License](./LICENSE)
