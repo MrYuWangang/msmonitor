@@ -1,0 +1,19 @@
+cmake_minimum_required(VERSION 3.16)
+
+set(ENV{MSMONITOR_TOP_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/..)
+set(CMAKE_MODULE_PATH "$ENV{MSMONITOR_TOP_DIR}/test/cmake")
+
+set(PACKAGE "ut" CACHE STRING "Package to build")
+set(MODE "all" CACHE STRING "Mode to build")
+
+if(PACKAGE STREQUAL "ut")
+    enable_testing()
+
+    find_package(glog MODULE REQUIRED)
+    find_package(googletest MODULE REQUIRED)
+
+    if(MODE STREQUAL "plugin" OR MODE STREQUAL "all")
+        add_subdirectory(ut/plugin/ipc_monitor)
+    endif()
+
+endif()
