@@ -95,3 +95,8 @@ if(USE_ODS_GRAPH_API)
   add_subdirectory(third_party/cpr)
   target_link_libraries(dynolog_lib PUBLIC cpr::cpr)
 endif()
+
+# Add tests if BUILD_TESTS is enabled
+if(BUILD_TESTS)
+  add_subdirectory(tests)
+endif()
