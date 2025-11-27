@@ -87,6 +87,7 @@ bool RotateLogger::OpenNewFile()
         return false;
     }
     curLines_ = 0;
+    LOG(INFO) << "RotateLogger open new log file, path: " << fileName;
     logFiles_.emplace_back(std::move(fileName));
     return true;
 }
