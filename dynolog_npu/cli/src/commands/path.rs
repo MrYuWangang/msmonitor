@@ -5,10 +5,12 @@
 // LICENSE file in the root directory of this source tree.
 
 use std::ffi::CString;
-use std::path::Path;
 use nix::unistd::Uid;
 use nix::sys::stat::{self, Mode};
 use libc::{R_OK, W_OK, X_OK};
+use std::env;
+use std::path::{Path, PathBuf};
+use std::io::Error;
 
 use super::utils;
 
@@ -120,12 +122,25 @@ impl PathUtils {
         current_uid == path_uid
     }
 
+    pub fn get_absolute_path(path: &str) -> Result<PathBuf, io::Error> {
+        let p = Path::new(path);
+        if p.is_absolute() {
+            Ok(p.to_path_buf());
+        } else {
+            let cwd = env::current_dir()?;
+            Ok(cwd.join(p))
+        }
+    }
+
     pub fn check_dir(path: &str, should_exist: bool, is_input: bool) -> bool {
         if path.is_empty() {
             println!("ERROR: The path is empty.");
             return false;
         }
-
+        if let Err(e) = get_absolute_path(path) {
+            println!("ERROR: {}", e);
+            return false;
+        }
         if path.len() > MAX_PATH_SIZE {
             println!("ERROR: The length of path is too long, max allowed: {}", MAX_PATH_SIZE);
             return false;
