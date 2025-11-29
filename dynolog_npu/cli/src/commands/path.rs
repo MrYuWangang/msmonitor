@@ -120,12 +120,19 @@ impl PathUtils {
         current_uid == path_uid
     }
 
+    pub fn get_absolute_path(path: &str) -> Result<PathBuf, io::Error> {
+        Ok(std::path::absolute(path)?.lexically_normal())
+    }
+
     pub fn check_dir(path: &str, should_exist: bool, is_input: bool) -> bool {
         if path.is_empty() {
             println!("ERROR: The path is empty.");
             return false;
         }
-
+        if let Err(e) = get_absolute_path(path) {
+            println!("ERROR: {}", e);
+            return false;
+        }
         if path.len() > MAX_PATH_SIZE {
             println!("ERROR: The length of path is too long, max allowed: {}", MAX_PATH_SIZE);
             return false;
