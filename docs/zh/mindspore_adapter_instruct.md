@@ -1,6 +1,14 @@
-## MindSpore框架下msMonitor的使用方法
+# mindspore_adapter
 
-### 1. 动态profiling自定义for循环方式
+## 简介
+
+mindspore_adapter是MindSpore框架下的性能监控工具，用于监控MindSpore模型的训练过程中的性能指标，支持动态profiling自定义for循环方式和callback方式。
+
+## mindspore_adapter功能介绍
+
+**使用示例**
+
+1. 动态profiling自定义for循环方式
 
 Step 1：拉起dynolog daemon进程
 
@@ -56,7 +64,7 @@ if __name__ == '__main__':
 
 Step 5：使用dyno CLI使能trace dump或npu-monitor
 
-### 2. 动态profiling callback方式
+2. 动态profiling callback方式
 该使能方式与动态profiling自定义for循环方式一致，唯一区别是将step()方法适配在step_begin、step_end回调函数中。
 - 示例代码如下：
 ```python
