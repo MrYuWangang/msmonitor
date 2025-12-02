@@ -12,6 +12,25 @@ MindStudio-Monitor（msmonitor）是MindStudio推出的一站式在线监控工�
 2. **Dyno CLI**：dyno客户端，为用户提供nputrace和npu-monitor子命令，任意节点都可以安装，dyno的详细介绍请参见[dyno](./docs/zh/dyno_instruct.md)。
 3. **MSPTI Monitor**：基于MSPTI实现的监控子模块，通过调用MSPTI的API获取性能数据，并上报给Dynolog daemon。
 
+## 📂 目录结构
+关键目录如下，详细目录介绍参见[项目目录](./docs/zh/dir_structure.md)。
+
+```
+├── docs                    # 项目文档目录
+│   └── zh                  # 中文文档目录
+├── dynolog_npu             # dynolog_npu模块代码目录
+├── plugin                  # 插件模块代码目录
+├── scripts                 # 构建、测试等脚本目录
+│   ├── build.sh            # dynolog_npu构建脚本
+│   ├── sun_st.sh           # 系统测试脚本
+│   └── run_ut.sh           # 单元测试脚本
+├── test                    # 测试代码目录
+│   ├── st                  # 系统测试用例
+│   └── ut                  # 单元测试用例
+├── third_party             # 第三方依赖库
+└── README.md               # 项目说明文档
+```
+
 ## 💻 版本说明
 msMonitor由三个文件组成，其中dyno和dynolog可以被打包为deb包或者rpm包。最新的预编译安装包和版本依赖请参见《[版本说明](./docs/zh/release_notes.md)》。目前msMonitor支持在[PyTorch](https://gitcode.com/Ascend/pytorch)框架和[MindSpore](https://www.mindspore.cn/)框架上运行。 
 
@@ -21,11 +40,10 @@ msMonitor由三个文件组成，其中dyno和dynolog可以被打包为deb包或
 | dynolog                                                                                              | dynolog服务端二进制文件                                                                                                   |
 | msmonitor_plugin-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl | MSPTI Monitor、IPC等公共能力工具包，{mindstudio_version}表示mindstudio版本号，{python_version}表示python版本号，{system_architecture}表示CPU架构系统 |
 
-## 🚀 快速上手
-### Step 1: 安装
+## 🔧 环境部署
 安装msMonitor工具。详情请参见《[msMonitor安装指南](./docs/zh/install_guide.md)》，推荐使用下载软件包安装。
 
-### Step 2: 运行
+## 🚀 快速入门
 npu-monitor和nputrace功能详细说明请参见[特性介绍](#📖-特性介绍)章节，下面介绍msMonitor常见的使用场景：
 1. 先使用npu-monitor功能获取关键算子耗时。
 2. 当发现监控到关键算子耗时劣化，使用nputrace功能采集详细性能数据做分析。
@@ -39,7 +57,7 @@ npu-monitor和nputrace功能详细说明请参见[特性介绍](#📖-特性介�
 dynolog --enable-ipc-monitor --certs-dir /home/server_certs
 
 # 如需使用Tensorboard展示数据，传入参数--metric_log_dir用于指定Tensorboard文件落盘路径
-# 例如：
+# 示例：
 dynolog --enable-ipc-monitor --certs-dir /home/server_certs --metric_log_dir /tmp/metric_log_dir # dynolog daemon的日志路径为：/var/log/dynolog.log
 ```
 
