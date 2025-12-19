@@ -12,13 +12,13 @@ dynolog负责接收dyno CLI的RPC请求，触发nputrace和npu-monitor功能。
 |---------------------|--------|-------------------------------------------------------|:----:|
 | --enable-ipc-monitor | action | 是否启用IPC监控功能，用于与dyno进行通信，设置参数开启，默认不开启                  |  N   |
 | --port              |  i32   | dynolog daemon进程监听的端口号，默认值1778                        |  N   |
-| --certs-dir         | String | 用于指定dyno与dynolog RPC通信时TLS证书的路径，当值为`NO_CERTS`时不使用证书校验 |  Y   |
-| --metric_log_dir    | String | 用于指定metric数据的落盘路径                                     |  N   |
+| --certs-dir         | string | 用于指定dyno与dynolog RPC通信时TLS证书的路径，当值为`NO_CERTS`时不使用证书校验 |  Y   |
+| --metric_log_dir    | string | 用于指定metric数据的落盘路径                                     |  N   |
 | --use_JSON          | action | 是否使用JSON格式记录metric数据到日志中，默认不启用                        |  N   |
 
 **使用示例**
 
-- dynolog daemon可以通过systemd或者命令行任意一种方法开启
+- dynolog daemon可以通过systemd或命令行任意一种方法启动
 
 ```bash
 # 方法1：使用systemd拉起service
