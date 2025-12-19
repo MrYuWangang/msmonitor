@@ -11,7 +11,7 @@ git clone https://gitcode.com/Ascend/msmonitor.git
 ```
 
 ### 安装依赖
-dynolog的编译依赖，确保安装了以下依赖，用户手动安装的三方依赖由用户自行确保安全性，避免安装存在安全漏洞的版本。
+dynolog的编译依赖如下，请确保已安装以下依赖，用户手动安装的第三方依赖由用户自行确保安全性，避免安装存在安全漏洞的版本。
 
 | Language | Toolchain    |
 | -------- | ------------ |
@@ -35,7 +35,7 @@ dynolog的编译依赖，确保安装了以下依赖，用户手动安装的三�
    sudo yum install -y cmake ninja
    ```
 
-3. 安装protobuf (tensorboard_logger三方依赖，用于对接tensorboard展示)
+3. 安装protobuf (tensorboard_logger第三方依赖，用于对接tensorboard展示)
 
    **说明**：要求protobuf版本为3.12或更高版本
 
