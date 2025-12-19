@@ -200,6 +200,7 @@ FAQ汇总了在使用msMonitor工具过程中可能遇到的问题，具体请�
 
 ## 安全声明
 
+<<<<<<< HEAD
 MindStudio Monitor产品的安全加固信息、公网地址信息等内容，具体请参见《[安全声明](./docs/zh/security_statement.md)》。
 
 ## 免责声明
