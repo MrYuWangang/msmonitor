@@ -1,7 +1,7 @@
 # MindStudio Monitor
 
 ## 简介
-MindStudio Monitor（msMonitor，一站式在线监控工具）提供用户在集群场景性能监控定位端到端能力。
+MindStudio Monitor（MindStudio一站式在线监控工具，msMonitor）提供用户在集群场景性能监控定位端到端能力。
 
 msMonitor基于[dynolog](https://github.com/facebookincubator/dynolog)开发，结合AI框架（[Ascend PyTorch Profiler](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0090.html#ZH-CN_TOPIC_0000002353635602__zh-cn_topic_0000002370275077_section17272160135118)、[MindSpore Profiler](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0087.html)）的动态采集能力和[MSPTI](https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/T&ITools/Profiling/atlasprofiling_16_0021.html)，为用户提供**nputrace**和**npu-monitor**功能：
 
@@ -74,10 +74,10 @@ msMonitor详细版本配套关系及对应软件包下载链接如下：
 
    {name}为zip包名称。
 
-   若回显呈现对应版本zip包一致的**校验码**，则表示下载了正确的性能工具zip安装包。示例如下：
+   若打印呈现对应版本zip包一致的**校验码**，则表示下载了正确的性能工具zip安装包。示例如下：
 
    ```bash
-   sha256sum aarch64_8.1.0.zip
+   2c675ae346dfc1c70f5e9c7103d6f8c7e53be00dca28ed5f9cc577ac59e4bc44 aarch64_8.3.0.zip
    ```
 
 3. 安装whl包。
@@ -94,9 +94,15 @@ msMonitor详细版本配套关系及对应软件包下载链接如下：
    pip install msmonitor_plugin-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
    ```
 
+   安装成功打印如下信息：
+
+   ```
+   Successfully installed msmonitor-plugin-<version> pybind11-<version>
+   ```
+
 4. 安装dynolog。
 
-5. 有以下三种安装方式可供选择，根据用户服务器系统自行选择：
+   有以下三种安装方式可供选择，根据用户服务器系统自行选择：
 
    - 方式一：使用deb软件包安装（适用于Debian/Ubuntu等系统）。
 
@@ -110,7 +116,9 @@ msMonitor详细版本配套关系及对应软件包下载链接如下：
      rpm -ivh dynolog-*.rpm --nodeps
      ```
 
-   - 方式三：直接复制bin文件夹到系统中。
+   - 方式三：拷贝dynolog和dyno可执行文件安装，仅适用于msMonitor 8.1.0版本。
+
+     msMonitor 8.1.0版本的软件包下的bin文件夹中保存了dynolog和dyno可执行文件，直接将这两个文件拷贝到Linux安装环境存放可执行文件的bin目录下（bin目录一般在根目录下或链接到/usr目录下）。
 
 ## 快速入门
 npu-monitor和nputrace功能详细说明请参见[特性介绍](#特性介绍)章节，下面介绍msMonitor常见的使用场景：
@@ -118,6 +126,7 @@ npu-monitor和nputrace功能详细说明请参见[特性介绍](#特性介绍)�
 2. 当发现监控到关键算子耗时劣化，使用nputrace功能采集详细性能数据做分析。
 
 **操作步骤**
+
 1. 启动dynolog daemon进程。
 
    命令示例如下：
@@ -162,7 +171,7 @@ npu-monitor和nputrace功能详细说明请参见[特性介绍](#特性介绍)�
    dyno --certs-dir /home/client_certs nputrace --start-step 10 --iterations 2 --activities CPU,NPU --analyse --data-simplification false --log-file /tmp/profile_data
    ```
 ## 特性介绍
-> [!NOTE] 
+> [!NOTE]  说明
 >
 > 由于底层资源限制，npu-monitor功能和nputrace不能同时开启。
 
