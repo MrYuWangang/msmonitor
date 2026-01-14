@@ -10,7 +10,7 @@ Intel json spec, see hbt/src/perf_event/json_events/intel"
 OFF)
 option(USE_PROMETHEUS "Enable logging to prometheus, this requires
 prometheus-cpp to be installed on the system"
-OFF)
+ON)
 option(USE_TENSORBOARD "Enable logging to tensorboard, this requires
 protobuf to be installed on the system"
 ON)
