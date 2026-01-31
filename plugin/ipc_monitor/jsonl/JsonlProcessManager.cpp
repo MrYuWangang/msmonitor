@@ -137,6 +137,7 @@ void JsonlProcessManager::RunPostTask()
     sessionStartTime_ = 0;
     reportInterval_.store(0);
     deviceSet_.clear();
+    mstxMarkerHostData_.clear();
     mstxRangeHostData_.clear();
     mstxRangeDeviceData_.clear();
     savePath_.clear();
@@ -183,6 +184,25 @@ bool JsonlProcessManager::SaveRankDeviceData()
 }
 
 void JsonlProcessManager::ProcessApiData(msptiActivityApi *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    nlohmann::json json = {
+        {"kind", "API"},
+        {"name", std::string(record->name)},
+        {"startNs", static_cast<uint64_t>(record->start)},
+        {"endNs", endTime},
+        {"processId", static_cast<uint32_t>(record->pt.processId)},
+        {"threadId", static_cast<uint32_t>(record->pt.threadId)},
+        {"correlationId", static_cast<uint64_t>(record->correlationId)}
+    };
+    dataDumper_.Record(std::make_unique<nlohmann::json>(json));
+}
+
+void JsonlProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
 {
     uint64_t endTime = record->end;
     if (endTime < sessionStartTime_) {
@@ -377,6 +397,9 @@ ErrCode JsonlProcessManager::ConsumeMsptiData(msptiActivity *record)
             break;
         case msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER:
             ProcessMstxData(ReinterpretConvert<msptiActivityMarker*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API:
+            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityRuntimeApi*>(record));
             break;
         default:
             LOG(WARNING) << record->kind << " is not supported for JsonlProcessManager";
