@@ -13,15 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import sys
-import os
-import importlib
+from ._IPCMonitor_C import ipcMonitor_C_module
 from .singleton import Singleton
 from .utils import get_parallel_group_info
-
-so_path = os.path.join(os.path.dirname(__file__), "lib64")
-sys.path.append(os.path.realpath(so_path))
-ipcMonitor_C_module = importlib.import_module("IPCMonitor_C")
 
 
 @Singleton
