@@ -113,6 +113,7 @@ std::string GetHostName();
 std::string GetHostUid();
 bool CreateMsmonitorLogPath(std::string& path);
 std::string GetCurrentUserHomePath();
+void InitMsMonitorLog();
 
 struct PathUtils {
     static bool IsFileExist(const std::string &path);

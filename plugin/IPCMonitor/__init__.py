@@ -14,3 +14,4 @@
 # limitations under the License.
 
 from .dynamic_monitor_proxy import PyDynamicMonitorProxy
+from .monitor import Monitor, ActivityKind
