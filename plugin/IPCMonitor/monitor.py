@@ -1,0 +1,102 @@
+# Copyright (c) 2026, Huawei Technologies Co., Ltd.
+# All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0  (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import os
+import xlsxwriter
+from ._IPCMonitor_C import ipcMonitor_C_module
+from .file_manager import FileManager
+from .singleton import Singleton
+
+
+ActivityKind = ipcMonitor_C_module.monitor.ActivityKind
+
+@Singleton
+class Monitor:
+
+    HEADER = {
+        ActivityKind.API: ["name", "start(us)", "end(us)", "pid", "tid", "duration(us)"],
+        ActivityKind.RuntimeAPI: ["name", "start(us)", "end(us)", "pid", "tid", "duration(us)"],
+        ActivityKind.Kernel: ["name", "start(us)", "end(us)", "deviceId", "streamId", "type", "duration(us)"],
+        ActivityKind.Communication: ["name", "start(us)", "end(us)", "deviceId", "streamId",
+                                      "count", "dataType", "commName", "algType", "duration(us)"],
+        ActivityKind.Marker: ["name", "sourceKind", "domain", "id", "start(us)", "end(us)",
+                               "pid", "tid", "deviceId", "streamId", "duration(us)"]
+    }
+
+    GET_DATA_FUNC = {
+        ActivityKind.API: ipcMonitor_C_module.monitor.get_api_data,
+        ActivityKind.RuntimeAPI: ipcMonitor_C_module.monitor.get_runtime_api_data,
+        ActivityKind.Kernel: ipcMonitor_C_module.monitor.get_kernel_data,
+        ActivityKind.Communication: ipcMonitor_C_module.monitor.get_communication_data,
+        ActivityKind.Marker: ipcMonitor_C_module.monitor.get_marker_data
+    }
+
+    NS_TO_US = 1000.0
+
+    @classmethod
+    def start(cls, kinds: list[ActivityKind]):
+        if not kinds or not isinstance(kinds, list) \
+            or not all(isinstance(kind, ActivityKind) for kind in kinds):
+            print("[ERROR] Invalid activity kind list")
+            return
+        ipcMonitor_C_module.monitor.start_monitor(kinds)
+
+    @classmethod
+    def stop(cls):
+        ipcMonitor_C_module.monitor.stop_monitor()
+
+    @classmethod
+    def get_result(cls) -> dict:
+        kinds = ipcMonitor_C_module.monitor.get_kinds()
+        if not kinds:
+            print("[WARNING] No valid activity kind")
+            return {}
+
+        result = {}
+        for kind in kinds:
+            if kind not in cls.GET_DATA_FUNC:
+                print(f"[WARNING] Unsupported activity kind: {kind}")
+                continue
+            result[kind] = cls.GET_DATA_FUNC[kind]()
+        return result
+
+    @classmethod
+    def save(cls, file_path: str):
+        if not file_path or not isinstance(file_path, str):
+            print("[ERROR] Invalid file path")
+            return
+
+        if not file_path.endswith(".xlsx"):
+            file_path += ".xlsx"
+
+        if os.path.exists(file_path):
+            print(f"[WARNING] File already exists: {file_path}, will be overwritten")
+
+        try:
+            FileManager.create_file_safety(file_path)
+
+            result = cls.get_result()
+
+            workbook = xlsxwriter.Workbook(file_path)
+            for kind, data in result.items():
+                worksheet = workbook.add_worksheet(kind.name)
+                worksheet.write_row(0, 0, cls.HEADER[kind])
+                for i, row in enumerate(data, start=1):
+                    worksheet.write_row(i, 0, [str(item) for item in row.to_tuple()] +
+                                         [(row.endNs - row.startNs) / cls.NS_TO_US])
+
+            workbook.close()
+        except Exception as err:
+            print(f"[ERROR] Failed to save file: {file_path}, error: {err}")
