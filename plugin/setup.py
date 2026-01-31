@@ -65,5 +65,5 @@ setup(
     include_package_data=True,
     ext_modules=[CMakeExtension('IPCMonitor')],
     cmdclass=dict(build_ext=CMakeBuild),
-    install_requires=["pybind11"],
+    install_requires=["pybind11", "xlsxwriter"],
 )
