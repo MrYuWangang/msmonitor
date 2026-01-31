@@ -17,9 +17,97 @@
 #include <pybind11/stl.h>
 #include "ipc_monitor/PyDynamicMonitorProxy.h"
 #include "ipc_monitor/mspti_monitor/MsptiMonitor.h"
+#include "ipc_monitor/monitor/ActivityData.h"
+#include "ipc_monitor/monitor/Monitor.h"
 
 namespace py = pybind11;
 
+void init_monitor_module(py::module& m)
+{
+    using namespace dynolog_npu::ipc_monitor::monitor;
+    auto monitor_m = m.def_submodule("monitor");
+    py::enum_<msptiActivityKind>(monitor_m, "ActivityKind")
+        .value("API", msptiActivityKind::MSPTI_ACTIVITY_KIND_API)
+        .value("Kernel", msptiActivityKind::MSPTI_ACTIVITY_KIND_KERNEL)
+        .value("Communication", msptiActivityKind::MSPTI_ACTIVITY_KIND_COMMUNICATION)
+        .value("Marker", msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER)
+        .value("RuntimeAPI", msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API);
+    py::class_<API>(monitor_m, "API")
+        .def(py::init<>())
+        .def_readwrite("name", &API::name)
+        .def_readwrite("startNs", &API::startNs)
+        .def_readwrite("endNs", &API::endNs)
+        .def_readwrite("pid", &API::pid)
+        .def_readwrite("tid", &API::tid)
+        .def("to_tuple", &API::to_tuple);
+    py::class_<RuntimeAPI>(monitor_m, "RuntimeAPI")
+        .def(py::init<>())
+        .def_readwrite("name", &RuntimeAPI::name)
+        .def_readwrite("startNs", &RuntimeAPI::startNs)
+        .def_readwrite("endNs", &RuntimeAPI::endNs)
+        .def_readwrite("pid", &RuntimeAPI::pid)
+        .def_readwrite("tid", &RuntimeAPI::tid)
+        .def("to_tuple", &RuntimeAPI::to_tuple);
+    py::class_<Kernel>(monitor_m, "Kernel")
+        .def(py::init<>())
+        .def_readwrite("name", &Kernel::name)
+        .def_readwrite("startNs", &Kernel::startNs)
+        .def_readwrite("endNs", &Kernel::endNs)
+        .def_readwrite("deviceId", &Kernel::deviceId)
+        .def_readwrite("streamId", &Kernel::streamId)
+        .def_readwrite("type", &Kernel::type)
+        .def("to_tuple", &Kernel::to_tuple);
+    py::class_<Communication>(monitor_m, "Communication")
+        .def(py::init<>())
+        .def_readwrite("name", &Communication::name)
+        .def_readwrite("startNs", &Communication::startNs)
+        .def_readwrite("endNs", &Communication::endNs)
+        .def_readwrite("deviceId", &Communication::deviceId)
+        .def_readwrite("streamId", &Communication::streamId)
+        .def_readwrite("count", &Communication::count)
+        .def_readwrite("dataType", &Communication::dataType)
+        .def_readwrite("commName", &Communication::commName)
+        .def_readwrite("algType", &Communication::algType)
+        .def("to_tuple", &Communication::to_tuple);
+    py::class_<Marker>(monitor_m, "Marker")
+        .def(py::init<>())
+        .def_readwrite("name", &Marker::name)
+        .def_readwrite("sourceKind", &Marker::sourceKind)
+        .def_readwrite("domain", &Marker::domain)
+        .def_readwrite("id", &Marker::id)
+        .def_readwrite("startNs", &Marker::startNs)
+        .def_readwrite("endNs", &Marker::endNs)
+        .def_readwrite("pid", &Marker::pid)
+        .def_readwrite("tid", &Marker::tid)
+        .def_readwrite("deviceId", &Marker::deviceId)
+        .def_readwrite("streamId", &Marker::streamId)
+        .def("to_tuple", &Marker::to_tuple);
+
+    monitor_m.def("start_monitor", [](const std::vector<msptiActivityKind>& kinds) -> void {
+        monitor::GetInstance()->Start(kinds);
+    });
+    monitor_m.def("stop_monitor", []() -> void {
+        monitor::GetInstance()->Stop();
+    });
+    monitor_m.def("get_kinds", []() {
+        return monitor::GetInstance()->GetKinds();
+    });
+    monitor_m.def("get_api_data", []() {
+        return monitor::GetInstance()->GetAPIData();
+    }, py::return_value_policy::move);
+    monitor_m.def("get_runtime_api_data", []() {
+        return monitor::GetInstance()->GetRuntimeApiData();
+    }, py::return_value_policy::move);
+    monitor_m.def("get_kernel_data", []() {
+        return monitor::GetInstance()->GetKernelData();
+    }, py::return_value_policy::move);
+    monitor_m.def("get_communication_data", []() {
+        return monitor::GetInstance()->GetCommunicationData();
+    }, py::return_value_policy::move);
+    monitor_m.def("get_marker_data", []() {
+        return monitor::GetInstance()->GetMarkerData();
+    }, py::return_value_policy::move);
+}
 
 PYBIND11_MODULE(IPCMonitor_C, m) {
     m.def("init_dyno", [](int npu_id) -> bool {
@@ -40,4 +128,6 @@ PYBIND11_MODULE(IPCMonitor_C, m) {
     m.def("update_profiler_status", [](std::unordered_map<std::string, std::string>& status) -> void {
         dynolog_npu::ipc_monitor::PyDynamicMonitorProxy::GetInstance()->UpdateProfilerStatus(status);
     }, py::arg("status"));
+
+    init_monitor_module(m);
 }

@@ -44,19 +44,21 @@ void MsptiMonitor::Start()
     if (start_.load()) {
         return;
     }
-    if (savePath_.empty()) {
-        std::shared_ptr<metric::MetricManager> metricManager{nullptr};
-        MakeSharedPtr(metricManager);
-        dataProcessor_ = metricManager;
-    } else {
-        if (export_type_ == MSPTI_EXPORT_TYPE_DB) {
-            std::shared_ptr<db::DBProcessManager> dbProcessManager{nullptr};
-            MakeSharedPtr(dbProcessManager, savePath_);
-            dataProcessor_ = dbProcessManager;
-        } else if (export_type_ == MSPTI_EXPORT_TYPE_JSONL) {
-            std::shared_ptr<jsonl::JsonlProcessManager> jsonlProcessManager{nullptr};
-            MakeSharedPtr(jsonlProcessManager, savePath_);
-            dataProcessor_ = jsonlProcessManager;
+    if (dataProcessor_ == nullptr) {
+        if (savePath_.empty()) {
+            std::shared_ptr<metric::MetricManager> metricManager{nullptr};
+            MakeSharedPtr(metricManager);
+            dataProcessor_ = metricManager;
+        } else {
+            if (export_type_ == MSPTI_EXPORT_TYPE_DB) {
+                std::shared_ptr<db::DBProcessManager> dbProcessManager{nullptr};
+                MakeSharedPtr(dbProcessManager, savePath_);
+                dataProcessor_ = dbProcessManager;
+            } else if (export_type_ == MSPTI_EXPORT_TYPE_JSONL) {
+                std::shared_ptr<jsonl::JsonlProcessManager> jsonlProcessManager{nullptr};
+                MakeSharedPtr(jsonlProcessManager, savePath_);
+                dataProcessor_ = jsonlProcessManager;
+            }
         }
     }
     if (dataProcessor_ == nullptr) {
@@ -101,6 +103,7 @@ void MsptiMonitor::Uninit()
         dataProcessor_ = nullptr;
     }
     savePath_.clear();
+    export_type_.clear();
 }
 
 bool MsptiMonitor::CheckAndSetSavePath(const std::string &path)

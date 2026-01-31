@@ -91,6 +91,7 @@ typedef enum {
     MSPTI_ACTIVITY_KIND_MEMCPY = 7,
     MSPTI_ACTIVITY_KIND_EXTERNAL_CORRELATION = 8,
     MSPTI_ACTIVITY_KIND_COMMUNICATION = 9,
+    MSPTI_ACTIVITY_KIND_RUNTIME_API = 10,
     MSPTI_ACTIVITY_KIND_COUNT,
     MSPTI_ACTIVITY_KIND_FORCE_INT = 0x7fffffff
 } msptiActivityKind;
@@ -265,6 +266,18 @@ typedef struct PACKED_ALIGNMENT {
     const char* commName;
     uint64_t correlationId;
 } msptiActivityCommunication;
+
+typedef struct PACKED_ALIGNMENT {
+    msptiActivityKind kind;
+ 	uint64_t start;
+ 	uint64_t end;
+    struct {
+ 	    uint32_t processId;
+ 	    uint32_t threadId;
+ 	} pt;
+ 	uint64_t correlationId;
+ 	const char *name;
+} msptiActivityRuntimeApi;
 
 END_PACKED_ALIGNMENT
 
