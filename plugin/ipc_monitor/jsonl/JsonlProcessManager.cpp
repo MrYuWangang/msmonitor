@@ -137,6 +137,7 @@ void JsonlProcessManager::RunPostTask()
     sessionStartTime_ = 0;
     reportInterval_.store(0);
     deviceSet_.clear();
+    mstxMarkerHostData_.clear();
     mstxRangeHostData_.clear();
     mstxRangeDeviceData_.clear();
     savePath_.clear();
