@@ -144,12 +144,17 @@ elif [ "$PACKAGE_TYPE" = "deb" ]; then
     export ARCH=$ARCHITECTURE
     bash scripts/debian/make_deb.sh
     unset ARCH
-    mv dynolog_*.deb ../../
-    echo "Build dynolog deb package success"
+    mv mindstudio-monitor_*.deb ../../
+    echo "Build mindstudio-monitor deb package success"
 elif [ "$PACKAGE_TYPE" = "rpm" ]; then
+    SPEC_FILE="scripts/rpm/dynolog.spec"
+    sed -i 's/^Name:           dynolog/Name: mindstudio-monitor/' "$SPEC_FILE"
+    sed -i 's/^Release:        1%{?dist}/Release: {?dist}/' "$SPEC_FILE"
+    sed -i 's/^Source0:        %{name}-%{version}.tar.gz/Source0: %{name}_%{version}.tar.gz/' "$SPEC_FILE"
+    echo "rpm Name set to mindstudio-monitor"
     export ARCH=$(uname -m)
     bash scripts/rpm/make_rpm.sh
     unset ARCH
-    mv dynolog-*.rpm ../../
-    echo "Build dynolog rpm package success"
+    mv mindstudio-monitor_*.rpm ../../
+    echo "Build mindstudio-monitor rpm package success"
 fi
