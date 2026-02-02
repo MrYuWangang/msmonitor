@@ -24,28 +24,6 @@ namespace dynolog_npu {
 namespace ipc_monitor {
 namespace jsonl {
 namespace {
-std::string GetCommunicationDataTypeName(msptiCommunicationDataType dataType)
-{
-    static const std::unordered_map<msptiCommunicationDataType, std::string> DATA_TYPE = {
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT8, "INT8"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT16, "INT16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT32, "INT32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT64, "INT64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT8, "UINT8"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT16, "UINT16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT32, "UINT32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT64, "UINT64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP16, "FP16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP32, "FP32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP64, "FP64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_BFP16, "BFP16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT128, "INT128"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INVALID_TYPE, "INVALID_TYPE"}
-    };
-    auto it = DATA_TYPE.find(dataType);
-    return it != DATA_TYPE.end() ? it->second : "INVALID_TYPE";
-}
-
 uint32_t GetRingBufferCapacity()
 {
     constexpr uint32_t DEFAULT_CAPACITY = 1024 * 512;
@@ -202,7 +180,7 @@ void JsonlProcessManager::ProcessApiData(msptiActivityApi *record)
     dataDumper_.Record(std::make_unique<nlohmann::json>(json));
 }
 
-void JsonlProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
+void JsonlProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
 {
     uint64_t endTime = record->end;
     if (endTime < sessionStartTime_) {
@@ -216,7 +194,8 @@ void JsonlProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
         {"endNs", endTime},
         {"processId", static_cast<uint32_t>(record->pt.processId)},
         {"threadId", static_cast<uint32_t>(record->pt.threadId)},
-        {"correlationId", static_cast<uint64_t>(record->correlationId)}
+        {"correlationId", static_cast<uint64_t>(record->correlationId)},
+        {"level", record->level}
     };
     dataDumper_.Record(std::make_unique<nlohmann::json>(json));
 }

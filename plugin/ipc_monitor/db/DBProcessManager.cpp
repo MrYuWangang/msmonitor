@@ -339,7 +339,7 @@ void DBProcessManager::ProcessApiData(msptiActivityApi *record)
     apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, API_NODE_TYPE, globalTid, connectionId, name);
 }
 
-void DBProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
+void DBProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
 {
     uint64_t endTime = record->end;
     if (endTime < sessionStartTime_) {

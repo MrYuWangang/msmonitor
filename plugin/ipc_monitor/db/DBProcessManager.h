@@ -73,7 +73,7 @@ public:
 
 private:
     void ProcessApiData(msptiActivityApi *record);
-    void ProcessRuntimeApiData(msptiActivityRuntimeApi *record);
+    void ProcessRuntimeApiData(msptiActivityApi2 *record);
     void ProcessCommunicationData(msptiActivityCommunication *record);
     void ProcessKernelData(msptiActivityKernel *record);
     void ProcessMstxData(msptiActivityMarker *record);

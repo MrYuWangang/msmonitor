@@ -27,7 +27,8 @@ class Monitor:
 
     HEADER = {
         ActivityKind.API: ["name", "start(us)", "end(us)", "pid", "tid", "duration(us)"],
-        ActivityKind.RuntimeAPI: ["name", "start(us)", "end(us)", "pid", "tid", "duration(us)"],
+        ActivityKind.API2: ["name", "start(us)", "end(us)", "pid", "tid", "level", "duration(us)"],
+        ActivityKind.RuntimeAPI: ["name", "start(us)", "end(us)", "pid", "tid", "level", "duration(us)"],
         ActivityKind.Kernel: ["name", "start(us)", "end(us)", "deviceId", "streamId", "type", "duration(us)"],
         ActivityKind.Communication: ["name", "start(us)", "end(us)", "deviceId", "streamId",
                                       "count", "dataType", "commName", "algType", "duration(us)"],
@@ -37,6 +38,7 @@ class Monitor:
 
     GET_DATA_FUNC = {
         ActivityKind.API: ipcMonitor_C_module.monitor.get_api_data,
+        ActivityKind.API2: ipcMonitor_C_module.monitor.get_api2_data,
         ActivityKind.RuntimeAPI: ipcMonitor_C_module.monitor.get_runtime_api_data,
         ActivityKind.Kernel: ipcMonitor_C_module.monitor.get_kernel_data,
         ActivityKind.Communication: ipcMonitor_C_module.monitor.get_communication_data,
