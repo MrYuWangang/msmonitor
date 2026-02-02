@@ -22,6 +22,8 @@
 #include "MetricMemSetProcess.h"
 #include "MetricMemProcess.h"
 #include "MetricCommunicationProcess.h"
+#include "MetricApi2Process.h"
+#include "MetricRuntimeApiProcess.h"
 #include "utils.h"
 
 namespace dynolog_npu {
@@ -39,6 +41,8 @@ MetricManager::MetricManager(): MsptiDataProcessBase("MetricManager"),
     metrics[MSPTI_ACTIVITY_KIND_HCCL] = std::make_shared<MetricHcclProcess>();
     metrics[MSPTI_ACTIVITY_KIND_MEMORY] = std::make_shared<MetricMemProcess>();
     metrics[MSPTI_ACTIVITY_KIND_COMMUNICATION] = std::make_shared<MetricCommunicationProcess>();
+    metrics[MSPTI_ACTIVITY_KIND_API2] = std::make_shared<MetricApi2Process>();
+    metrics[MSPTI_ACTIVITY_KIND_RUNTIME_API] = std::make_shared<MetricRuntimeApiProcess>();
 }
 
 void MetricManager::RunPostTask()
@@ -90,6 +94,6 @@ void MetricManager::EnableKindSwitch(msptiActivityKind kind, bool flag)
 {
     kindSwitchs_[kind] = flag;
 }
-}
-}
-}
+} // namespace metric
+} // namespace ipc_monitor
+} // namespace dynolog_npu

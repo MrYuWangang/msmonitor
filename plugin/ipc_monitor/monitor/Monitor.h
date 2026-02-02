@@ -35,13 +35,15 @@ public:
     void Stop();
     std::unordered_set<msptiActivityKind> GetKinds() const { return kinds_; };
     std::vector<API> GetAPIData() const { return apiData_; };
-    std::vector<RuntimeAPI> GetRuntimeApiData() const { return runtimeApiData_; };
+    std::vector<API2> GetAPI2Data() const { return api2Data_; };
+    std::vector<API2> GetRuntimeApiData() const { return runtimeApiData_; };
     std::vector<Kernel> GetKernelData() const { return kernelData_; };
     std::vector<Communication> GetCommunicationData() const { return communicationData_; };
     std::vector<Marker> GetMarkerData() const { return markerData_; };
 
     void ReportAPIData(API&& api);
-    void ReportRuntimeApiData(RuntimeAPI&& runtimeApi);
+    void ReportAPI2Data(API2&& api2);
+    void ReportRuntimeApiData(API2&& runtimeApi);
     void ReportKernelData(Kernel&& kernel);
     void ReportCommunicationData(Communication&& communication);
     void ReportMarkerData(Marker&& marker);
@@ -53,8 +55,10 @@ private:
     std::unordered_set<msptiActivityKind> kinds_;
     std::mutex apiMutex_;
     std::vector<API> apiData_;
+    std::mutex api2Mutex_;
+    std::vector<API2> api2Data_;
     std::mutex runtimeApiMutex_;
-    std::vector<RuntimeAPI> runtimeApiData_;
+    std::vector<API2> runtimeApiData_;
     std::mutex kernelMutex_;
     std::vector<Kernel> kernelData_;
     std::mutex communicationMutex_;

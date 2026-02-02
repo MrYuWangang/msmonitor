@@ -615,5 +615,39 @@ void InitMsMonitorLog()
         }
     }
 }
+
+std::string GetCommunicationDataTypeName(msptiCommunicationDataType dataType)
+{
+    static const std::unordered_map<msptiCommunicationDataType, std::string> DATA_TYPE = {
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT8, "INT8"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT16, "INT16"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT32, "INT32"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT64, "INT64"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT8, "UINT8"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT16, "UINT16"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT32, "UINT32"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT64, "UINT64"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP16, "FP16"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP32, "FP32"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP64, "FP64"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_BFP16, "BFP16"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT128, "INT128"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INVALID_TYPE, "INVALID_TYPE"}
+    };
+    auto it = DATA_TYPE.find(dataType);
+    return it != DATA_TYPE.end() ? it->second : "INVALID_TYPE";
+}
+
+std::string GetApiLevelName(msptiApiLevel apiLevel)
+{
+    static const std::unordered_map<msptiApiLevel, std::string> API_LEVEL_NAME = {
+        {msptiApiLevel::MSPTI_API_ACL_LEVEL, "acl"},
+        {msptiApiLevel::MSPTI_API_INNER_LAUNCH_LEVEL, "inner_launch"},
+        {msptiApiLevel::MSPTI_API_RUNTIME_LEVEL, "runtime"},
+        {msptiApiLevel::MSPTI_API_LEVEL_FORCE_INT, "invalid"},
+    };
+    auto it = API_LEVEL_NAME.find(apiLevel);
+    return it != API_LEVEL_NAME.end() ? it->second : "invalid";
+}
 } // namespace ipc_monitor
 } // namespace dynolog_npu
