@@ -105,7 +105,13 @@ void monitor::ReportAPIData(API &&api)
     apiData_.emplace_back(std::move(api));
 }
 
-void monitor::ReportRuntimeApiData(RuntimeAPI &&runtimeApi)
+void monitor::ReportAPI2Data(API2 &&api2)
+{
+    std::lock_guard<std::mutex> lock(api2Mutex_);
+    api2Data_.emplace_back(std::move(api2));
+}
+
+void monitor::ReportRuntimeApiData(API2 &&runtimeApi)
 {
     std::lock_guard<std::mutex> lock(runtimeApiMutex_);
     runtimeApiData_.emplace_back(std::move(runtimeApi));

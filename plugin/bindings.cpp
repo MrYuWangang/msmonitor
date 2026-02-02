@@ -40,14 +40,15 @@ void init_monitor_module(py::module& m)
         .def_readwrite("pid", &API::pid)
         .def_readwrite("tid", &API::tid)
         .def("to_tuple", &API::to_tuple);
-    py::class_<RuntimeAPI>(monitor_m, "RuntimeAPI")
+    py::class_<API2>(monitor_m, "API2")
         .def(py::init<>())
-        .def_readwrite("name", &RuntimeAPI::name)
-        .def_readwrite("startNs", &RuntimeAPI::startNs)
-        .def_readwrite("endNs", &RuntimeAPI::endNs)
-        .def_readwrite("pid", &RuntimeAPI::pid)
-        .def_readwrite("tid", &RuntimeAPI::tid)
-        .def("to_tuple", &RuntimeAPI::to_tuple);
+        .def_readwrite("name", &API2::name)
+        .def_readwrite("startNs", &API2::startNs)
+        .def_readwrite("endNs", &API2::endNs)
+        .def_readwrite("pid", &API2::pid)
+        .def_readwrite("tid", &API2::tid)
+        .def_readwrite("level", &API2::level)
+        .def("to_tuple", &API2::to_tuple);
     py::class_<Kernel>(monitor_m, "Kernel")
         .def(py::init<>())
         .def_readwrite("name", &Kernel::name)
@@ -94,6 +95,9 @@ void init_monitor_module(py::module& m)
     });
     monitor_m.def("get_api_data", []() {
         return monitor::GetInstance()->GetAPIData();
+    }, py::return_value_policy::move);
+    monitor_m.def("get_api2_data", []() {
+        return monitor::GetInstance()->GetAPI2Data();
     }, py::return_value_policy::move);
     monitor_m.def("get_runtime_api_data", []() {
         return monitor::GetInstance()->GetRuntimeApiData();
