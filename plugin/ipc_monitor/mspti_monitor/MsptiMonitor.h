@@ -30,6 +30,11 @@ namespace dynolog_npu {
 namespace ipc_monitor {
 const std::string MSPTI_EXPORT_TYPE_DB = "DB";
 const std::string MSPTI_EXPORT_TYPE_JSONL = "Jsonl";
+const std::unordered_set<msptiActivityKind> FILTER_WHITE_LIST = {
+    MSPTI_ACTIVITY_KIND_MEMORY,
+    MSPTI_ACTIVITY_KIND_MEMSET,
+    MSPTI_ACTIVITY_KIND_MEMCPY
+}>
 
 class MsptiMonitor : public Singleton<MsptiMonitor>, public Thread {
 public:
@@ -49,6 +54,8 @@ public:
     {
         clusterConfigData_ = configData;
     }
+    void SetFilterItems(const msptiFilterItems& filterItems);
+    bool ShouldKeepRecord(msptiActivity *record);
     const std::unordered_map<std::string, std::string>& GetClusterConfigData() const { return clusterConfigData_; }
 
 private:
@@ -72,6 +79,8 @@ private:
     std::atomic<uint32_t> flushInterval_{0};
     std::string savePath_;
     std::string export_type_;
+    std::mutex filterMtx_;
+    msptiFilterItems filterItems_;
     std::shared_ptr<MsptiDataProcessBase> dataProcessor_{nullptr};
     std::unordered_map<std::string, std::string> clusterConfigData_;
 };

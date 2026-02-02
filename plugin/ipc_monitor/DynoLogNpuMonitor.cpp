@@ -83,7 +83,7 @@ ErrCode DynoLogNpuMonitor::DealMonitorReq(MsptiMonitorCfg& cmd)
         if (!msptiMonitor->IsMetricMode()) {
             msptiMonitor->SetExportType(cmd.export_type);
         }
-
+        msptiMonitor->SetClusterConfigData(cmd.filterItems.clusterConfigData);
         msptiMonitor->Start();
         LOG(INFO) << "Start mspti monitor thread successfully";
     }

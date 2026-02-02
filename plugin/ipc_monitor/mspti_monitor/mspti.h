@@ -33,6 +33,9 @@ constexpr int ACTIVITY_STRUCT_ALIGNMENT = 8;
 
 #include <cstdint>
 #include <cstddef>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
 
 #define MSPTI_INVALID_DEVICE_ID ((uint32_t) 0xFFFFFFFFU)
 #define MSPTI_INVALID_STREAM_ID ((uint32_t) 0xFFFFFFFFU)
@@ -291,5 +294,6 @@ msptiResult msptiActivityDisableMarkerDomain(const char* name);
 
 #ifdef __cplusplus
 }
+using msptiFilterItems = std::unordered_map<msptiActivityKind, std::unordered_set<std::string>>;
 #endif // __cplusplus
 #endif // MSPTI_STUB_H
