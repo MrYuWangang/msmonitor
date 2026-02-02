@@ -39,8 +39,10 @@ mkdir BUILD RPMS SOURCES SPECS SRPMS
 # Setup RPM spec file with specified version
 perl -p -e "s/__VERSION__/$VERSION/" "$SPECBASE/dynolog.spec" > SPECS/dynolog.spec
 
+MSMONITOR_DIR="mindstudio-monitor-${VERSION}"
+
 # Setup sources
-mkdir "dynolog-${VERSION}"
+mkdir "$MSMONITOR_DIR"
 
 # Build the binary
 cd -
@@ -48,17 +50,17 @@ IFS=" " read -r -a generated_bins <<< "$(./scripts/build.sh | tail -n 1)"
 
 cd "$RPMDIR"
 
-cp "${generated_bins[@]}" "dynolog-${VERSION}/"
+cp "${generated_bins[@]}" "$MSMONITOR_DIR"
 
 # Add static files
-cp "$SCRIPTS/dynolog.service" "dynolog-${VERSION}/"
-cp "$SCRIPTS/pytorch/unitrace.py" "dynolog-${VERSION}/"
-cp "$SCRIPTS/dynolog.conf" "dynolog-${VERSION}/"
+cp "$SCRIPTS/dynolog.service" "$MSMONITOR_DIR"
+cp "$SCRIPTS/pytorch/unitrace.py" "$MSMONITOR_DIR"
+cp "$SCRIPTS/dynolog.conf" "$MSMONITOR_DIR"
 
 # Compress sources
-tar --create --file "dynolog-${VERSION}.tar.gz" "dynolog-${VERSION}"
+tar --create --file "$MSMONITOR_DIR.tar.gz" "$MSMONITOR_DIR"
 
-mv "dynolog-${VERSION}.tar.gz"  SOURCES
+mv "$MSMONITOR_DIR.tar.gz"  SOURCES
 
 # Sanity checks
 rpmlint SPECS/dynolog.spec
@@ -72,9 +74,8 @@ rpmbuild -bb SPECS/dynolog.spec
 
 # Test results
 tree .
-rpmfile=$(ls "$RPMDIR/RPMS/${ARCH}/dynolog"-*rpm)
+rpmfile=$(ls "$RPMDIR/RPMS/${ARCH}/mindstudio-monitor"-*rpm)
 rpm -qi "$rpmfile"
-cp "$rpmfile" "$DYNOROOT/"
 
 {
 echo
@@ -84,3 +85,16 @@ echo "To install you can use --nodeps flag "
 echo "rpm -i $rpmfile"
 echo "---------------------------------------------------------------"
 } 2> /dev/null
+
+cd "$RPMDIR/RPMS/${ARCH}"
+find . -maxdepth 1 -name "mindstudio-monitor-*.rpm" -print0 | while IFS= read -r -d $'\0' rpmfile; do
+  if [[ $(grep -o "-" <<< "$rpmfile" | wc -l) -ge 2 ]] ; then
+    reversed_file = $(echo "$rpmfile" | rev)
+    reversed_file_fixed = $(echo "$reversed_file" | sed 's/-/_/2; s/-/_/1')
+    new_rpmfile = $(echo "$reversed_file_fixed" | rev)
+    if [[ "$rpmfile" != "$new_rpmfile" ]] ; then
+      mv "$rpmfile" "$new_rpmfile"
+    fi
+done
+rpmfile=$(ls "$RPMDIR/RPMS/${ARCH}/mindstudio-monitor"-*rpm)
+cp "$rpmfile" "$DYNOROOT/"
