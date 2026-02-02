@@ -604,7 +604,7 @@ void InitMsMonitorLog()
     if (!google::IsGoogleLoggingInitialized()) {
         std::string logPath;
         if (CreateMsmonitorLogPath(logPath)) {
-            fprintf(stderr, "[INFO] [%d] Msmonitor log will record to %s\n", GetProcessId(), logPath.c_str());
+            fprintf(stderr, "[INFO] [%d] msMonitor log will record to %s\n", GetProcessId(), logPath.c_str());
             logPath = logPath + "/msmonitor_";
             google::InitGoogleLogging("MsMonitor");
             google::SetStderrLogging(google::GLOG_ERROR);
@@ -632,6 +632,10 @@ std::string GetCommunicationDataTypeName(msptiCommunicationDataType dataType)
         {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP64, "FP64"},
         {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_BFP16, "BFP16"},
         {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT128, "INT128"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_HIF8, "HIF8"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E4M3, "FP8E4M3"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E5M2, "FP8E5M2"},
+        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E8M0, "FP8E8M0"},
         {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INVALID_TYPE, "INVALID_TYPE"}
     };
     auto it = DATA_TYPE.find(dataType);

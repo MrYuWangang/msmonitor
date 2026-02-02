@@ -31,7 +31,8 @@ void init_monitor_module(py::module& m)
         .value("Kernel", msptiActivityKind::MSPTI_ACTIVITY_KIND_KERNEL)
         .value("Communication", msptiActivityKind::MSPTI_ACTIVITY_KIND_COMMUNICATION)
         .value("Marker", msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER)
-        .value("RuntimeAPI", msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API);
+        .value("RuntimeAPI", msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API)
+        .value("API2", msptiActivityKind::MSPTI_ACTIVITY_KIND_API2);
     py::class_<API>(monitor_m, "API")
         .def(py::init<>())
         .def_readwrite("name", &API::name)
