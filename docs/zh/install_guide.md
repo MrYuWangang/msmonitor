@@ -182,7 +182,7 @@ cd msmonitor
    - 方式二：使用rpm软件包安装（适用于RedHat/Fedora/openSUSE等系统）。
 
      ```bash
-     rpm -ivh dynolog-*.rpm --nodeps
+     rpm -ivh dynolog*.rpm --nodeps
      ```
 
 ### 编译并安装mindstudio_monitor

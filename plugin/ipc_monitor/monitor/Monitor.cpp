@@ -35,10 +35,11 @@ void monitor::Start(const std::vector<msptiActivityKind>& kinds)
 {
     const static std::unordered_set<msptiActivityKind> kSupportedKinds = {
         msptiActivityKind::MSPTI_ACTIVITY_KIND_API,
-        msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API,
         msptiActivityKind::MSPTI_ACTIVITY_KIND_KERNEL,
+        msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER,
         msptiActivityKind::MSPTI_ACTIVITY_KIND_COMMUNICATION,
-        msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER
+        msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API,
+        msptiActivityKind::MSPTI_ACTIVITY_KIND_API2
     };
 
     auto validKinds = kinds;
