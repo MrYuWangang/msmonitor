@@ -42,6 +42,18 @@ std::string GetCommunicationDataTypeName(msptiCommunicationDataType dataType)
     auto it = DATA_TYPE.find(dataType);
     return it != DATA_TYPE.end() ? it->second : "INVALID_TYPE";
 }
+
+std::string GetApiLevelName(msptiApiLevel apiLevel)
+{
+    static const std::unordered_map<msptiApiLevel, std::string> API_LEVEL_NAME = {
+        {msptiApiLevel::MSPTI_API_ACL_LEVEL, "acl"},
+        {msptiApiLevel::MSPTI_API_INNER_LAUNCH_LEVEL, "inner_launch"},
+        {msptiApiLevel::MSPTI_API_RUNTIME_LEVEL, "runtime"},
+        {msptiApiLevel::MSPTI_API_LEVEL_FORCE_INT, "invalid"},
+    };
+    auto it = API_LEVEL_NAME.find(apiLevel);
+    return it != API_LEVEL_NAME.end() ? it->second : "invalid";
+}
 } // namecpace
 
 void MonitorProcessManager::RunPreTask()
@@ -70,14 +82,24 @@ void MonitorProcessManager::ProcessApiData(msptiActivityApi *record)
         {record->name, record->start, endTime, record->pt.processId, record->pt.threadId});
 }
 
-void MonitorProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
+void MonitorProcessManager::ProcessApi2Data(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    monitor::GetInstance()->ReportAPI2Data(
+        {record->name, record->start, endTime, record->pt.processId, record->pt.threadId, GetApiLevelName(record->level)});
+}
+
+void MonitorProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
 {
     uint64_t endTime = record->end;
     if (endTime < sessionStartTime_) {
         return;
     }
     monitor::GetInstance()->ReportRuntimeApiData(
-        {record->name, record->start, endTime, record->pt.processId, record->pt.threadId});
+        {record->name, record->start, endTime, record->pt.processId, record->pt.threadId, GetApiLevelName(record->level)});
 }
 
 void MonitorProcessManager::ProcessCommunicationData(msptiActivityCommunication *record)
@@ -196,7 +218,10 @@ ErrCode MonitorProcessManager::ConsumeMsptiData(msptiActivity *record)
             ProcessMstxData(ReinterpretConvert<msptiActivityMarker*>(record));
             break;
         case msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API:
-            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityRuntimeApi*>(record));
+            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityApi2*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_API2:
+            ProcessApi2Data(ReinterpretConvert<msptiActivityApi2*>(record));
             break;
         default:
             LOG(WARNING) << record->kind << " is not supported for MonitorProcessManager";

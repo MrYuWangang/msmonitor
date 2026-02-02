@@ -39,14 +39,15 @@ struct API {
     }
 };
 
-struct RuntimeAPI {
+struct API2 {
     std::string name;
     uint64_t startNs;
     uint64_t endNs;
     uint32_t pid;
     uint32_t tid;
+    std::string level;
     py::tuple to_tuple() const {
-        return py::make_tuple(name, startNs / NS_TO_US, endNs / NS_TO_US, pid, tid);
+        return py::make_tuple(name, startNs / NS_TO_US, endNs / NS_TO_US, pid, tid, level);
     }
 };
 
