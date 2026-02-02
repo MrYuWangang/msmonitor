@@ -339,7 +339,21 @@ void DBProcessManager::ProcessApiData(msptiActivityApi *record)
     apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, API_NODE_TYPE, globalTid, connectionId, name);
 }
 
-void DBProcessManager::ProcessRuntimeApiData(msptiActivityRuntimeApi *record)
+void DBProcessManager::ProcessApi2Data(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    uint64_t name = IdPool::GetInstance()->GetUint64Id(record->name);
+    uint64_t globalTid = ConcatGlobalTid(record->pt.processId, record->pt.threadId);
+    uint64_t connectionId = record->correlationId;
+    apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, static_cast<uint16_t>(record->level),
+        globalTid, connectionId, name);
+}
+
+void DBProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
 {
     uint64_t endTime = record->end;
     if (endTime < sessionStartTime_) {
@@ -497,7 +511,10 @@ ErrCode DBProcessManager::ConsumeMsptiData(msptiActivity *record)
             ProcessMstxData(ReinterpretConvert<msptiActivityMarker*>(record));
             break;
         case msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API:
-            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityRuntimeApi*>(record));
+            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityApi2*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_API2:
+            ProcessApi2Data(ReinterpretConvert<msptiActivityApi2*>(record));
             break;
         default:
             LOG(WARNING) << record->kind << " is not supported for DBProcessManager";

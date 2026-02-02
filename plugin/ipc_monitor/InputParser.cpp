@@ -43,7 +43,8 @@ const std::unordered_map<std::string, msptiActivityKind> kindStrMap = {
     {"MemSet", MSPTI_ACTIVITY_KIND_MEMSET},
     {"MemCpy", MSPTI_ACTIVITY_KIND_MEMCPY},
     {"Communication", MSPTI_ACTIVITY_KIND_COMMUNICATION},
-    {"RuntimeAPI", MSPTI_ACTIVITY_KIND_RUNTIME_API}
+    {"RuntimeAPI", MSPTI_ACTIVITY_KIND_RUNTIME_API},
+    {"API2", MSPTI_ACTIVITY_KIND_API2}
 };
 
 bool isValidKind(const std::string& kindStrs)
@@ -94,7 +95,7 @@ struct Rule {
 
 std::unordered_map<std::string, Rule> rules = {
     {MSPTI_ACTIVITY_KIND_KEY, {true, isValidKind,
-        "valid values: Marker, Kernel, API, Hccl, Memory, MemSet, MemCpy, Communication, RuntimeAPI"}},
+        "valid values: Marker, Kernel, API, Hccl, Memory, MemSet, MemCpy, Communication, RuntimeAPI, API2"}},
     {REPORT_INTERVAL_S_KEY, {true, isUint32, "valid values: uint32"}},
     {NPU_MONITOR_START_KEY, {true, isBool, "valid values: true/True, false/False"}},
     {NPU_MONITOR_STOP_KEY, {true, isBool, "valid values: true/True, false/False"}},
