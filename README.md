@@ -8,9 +8,9 @@ msMonitor基于[dynolog](https://github.com/facebookincubator/dynolog)开发，�
 - **npu-monitor功能**：轻量常驻后台，监控关键算子耗时。
 - **nputrace功能**：获取到框架、CANN以及device的详细性能数据。
 
-![msMonitor](./docs/zh/figures/msMonitor.png)  
+![msMonitor](./docs/zh/figures/msMonitor.png)
 
-如上图所示msMonitor分为三部分： 
+如上图所示msMonitor分为三部分：
 1. **Dynolog daemon**：dynolog守护进程，每个节点只有一个守护进程，负责接收dyno CLI的RPC请求、触发nputrace和npu-monitor功能、上报数据的处理以及最终数据的展示，dynolog的详细介绍请参见[dynolog](./docs/zh/dynolog_instruct.md)。
 2. **Dyno CLI**：dyno客户端，为用户提供nputrace和npu-monitor子命令，任意节点都可以安装，dyno的详细介绍请参见[dyno](./docs/zh/dyno_instruct.md)。
 3. **MSPTI Monitor**：基于MSPTI实现的监控子模块，通过调用MSPTI的API获取性能数据，并上报给Dynolog daemon。
@@ -39,7 +39,7 @@ msMonitor由三个文件组成，如下表所示。
 
 其中dyno和dynolog可以被打包为deb包或者rpm包。目前msMonitor支持在[PyTorch](https://gitcode.com/Ascend/pytorch)框架和[MindSpore](https://www.mindspore.cn/)框架上运行。 最新的软件包见《[版本配套说明](#版本配套说明)》。
 
-| 文件名                                                                                                  | 用途                                                                                                                | 
+| 文件名                                                                                                  | 用途                                                                                                                |
 |------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | dyno                                                                                                 | dyno客户端二进制文件                                                                                                      |
 | dynolog                                                                                              | dynolog服务端二进制文件                                                                                                   |
@@ -85,19 +85,19 @@ msMonitor详细版本配套关系及对应软件包下载链接如下：
    ```
    # 解压压缩包
    mkdir x86
-   unzip x86_8.1.0.zip -d x86
-   
+   unzip x86_8.3.0.zip -d x86
+
    # 进入解压后的目录
    cd x86
-   
+
    # 安装whl包，须选择与当前环境Python版本一致的whl包
-   pip install msmonitor_plugin-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
+   pip install mindstudio_monitor-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
    ```
 
    安装成功打印如下信息：
 
    ```
-   Successfully installed msmonitor-plugin-<version> pybind11-<version>
+   Successfully installed mindstudio_monitor-<version> pybind11-<version>
    ```
 
 4. 安装dynolog。
@@ -107,13 +107,13 @@ msMonitor详细版本配套关系及对应软件包下载链接如下：
    - 方式一：使用deb软件包安装（适用于Debian/Ubuntu等系统）。
 
      ```
-     dpkg -i --force-overwrite dynolog*.deb
+     dpkg -i --force-overwrite mindstudio-monitor*.deb
      ```
 
    - 方式二：使用rpm软件包安装（适用于RedHat/Fedora/openSUSE等系统）。
 
      ```
-     rpm -ivh dynolog-*.rpm --nodeps
+     rpm -ivh mindstudio-monitor*.rpm --nodeps
      ```
 
 ## 快速入门
@@ -130,7 +130,7 @@ npu-monitor和nputrace功能详细说明请参见[特性介绍](#特性介绍)�
    ```bash
    # 命令行方式开启dynolog daemon
    dynolog --enable-ipc-monitor --certs-dir /home/server_certs
-   
+
    # 如需使用Tensorboard展示数据，传入参数--metric_log_dir用于指定Tensorboard文件落盘路径
    dynolog --enable-ipc-monitor --certs-dir /home/server_certs --metric_log_dir /tmp/metric_log_dir    # dynolog daemon的日志路径为：/var/log/dynolog.log
    ```
@@ -156,7 +156,7 @@ npu-monitor和nputrace功能详细说明请参见[特性介绍](#特性介绍)�
    ```bash
    # 开启npu-monitor，上报周期30s, 上报数据类型为Kernel
    dyno --certs-dir /home/client_certs npu-monitor --npu-monitor-start --report-interval-s 30 --mspti-activity-kind Kernel
-   
+
    # 关闭npu-monitor
    dyno --certs-dir /home/client_certs npu-monitor --npu-monitor-stop
    ```

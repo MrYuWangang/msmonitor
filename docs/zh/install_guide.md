@@ -31,19 +31,19 @@
    ```bash
    # 解压压缩包
    mkdir x86
-   unzip x86_8.1.0.zip -d x86
-   
+   unzip x86_8.3.0.zip -d x86
+
    # 进入解压后的目录
    cd x86
-   
+
    # 安装whl包，须选择与当前环境Python版本一致的whl包
-   pip install msmonitor_plugin-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
+   pip install mindstudio_monitor-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
    ```
 
    安装成功打印如下信息：
 
    ```
-   Successfully installed msmonitor-plugin-<version> pybind11-<version>
+   Successfully installed mindstudio_monitor-<version> pybind11-<version>
    ```
 
 4. 安装dynolog。
@@ -53,13 +53,13 @@
    - 方式一：使用deb软件包安装（适用于Debian/Ubuntu等系统）。
 
      ```bash
-     dpkg -i --force-overwrite dynolog*.deb
+     dpkg -i --force-overwrite mindstudio-monitor*.deb
      ```
 
    - 方式二：使用rpm软件包安装（适用于RedHat/Fedora/openSUSE等系统）。
 
      ```bash
-     rpm -ivh dynolog-*.rpm --nodeps
+     rpm -ivh mindstudio-monitor*.rpm --nodeps
      ```
 
 ### 安装依赖
@@ -85,7 +85,7 @@ dynolog的编译依赖如下，请确保已安装以下依赖，用户手动安�
    ```bash
    # debian
    sudo apt-get install -y cmake ninja-build
-   
+
    # centos
    sudo yum install -y cmake ninja
    ```
@@ -97,10 +97,10 @@ dynolog的编译依赖如下，请确保已安装以下依赖，用户手动安�
    ```bash
    # debian
    sudo apt install -y protobuf-compiler libprotobuf-dev
-   
+
    # centos
    sudo yum install -y protobuf protobuf-devel protobuf-compiler
-   
+
    # Python
    pip install protobuf
    ```
@@ -114,7 +114,7 @@ dynolog的编译依赖如下，请确保已安装以下依赖，用户手动安�
    ```bash
    # debian
    sudo apt-get install -y openssl
-   
+
    # centos
    sudo yum install -y openssl
    ```
@@ -161,10 +161,10 @@ cd msmonitor
    ```bash
    # 编译deb包, 当前支持amd64和aarch64平台, 默认为amd64, 编译aarch64平台需要修改third_party/dynolog/scripts/debian/control文件中的Architecture改为arm64
    bash scripts/build.sh -t deb
-   
+
    # 编译rpm包, 当前只支持amd64平台
    bash scripts/build.sh -t rpm
-   
+
    # 编译dyno和dynolog二进制可执行文件
    bash scripts/build.sh
    ```
@@ -176,18 +176,18 @@ cd msmonitor
    - 方式一：使用deb软件包安装（适用于Debian/Ubuntu等系统）。
 
      ```bash
-     dpkg -i --force-overwrite dynolog*.deb
+     dpkg -i --force-overwrite mindstudio-monitor*.deb
      ```
 
    - 方式二：使用rpm软件包安装（适用于RedHat/Fedora/openSUSE等系统）。
 
      ```bash
-     rpm -ivh dynolog-*.rpm --nodeps
+     rpm -ivh mindstudio-monitor*.rpm --nodeps
      ```
 
-### 编译并安装msmonitor_plugin
+### 编译并安装mindstudio_monitor
 
-msmonitor_plugin whl包提供IPCMonitor，MsptiMonitor等公共能力，使用nputrace和npu-monitor功能前必须安装该whl包。
+mindstudio_monitor whl包提供IPCMonitor，MsptiMonitor等公共能力，使用nputrace和npu-monitor功能前必须安装该whl包。
 
 #### shell脚本一键安装
 
@@ -199,7 +199,7 @@ chmod +x plugin/build.sh
 安装成功打印如下信息：
 
 ```
-Successfully installed msmonitor-plugin-<version> pybind11-<version>
+Successfully installed mindstudio_monitor-<version> pybind11-<version>
 ```
 
 #### 手动安装
@@ -218,19 +218,19 @@ Successfully installed msmonitor-plugin-<version> pybind11-<version>
    python3 ./plugin/setup.py bdist_wheel
    ```
 
-   编译完成后在msmonitor/plugin/dist目录下生成msmonitor_plugin whl包。
+   编译完成后在msmonitor/plugin/dist目录下生成mindstudio_monitor whl包。
 
-3. 安装msmonitor_plugin whl包。
+3. 安装mindstudio_monitor whl包。
 
    ```bash
    cd ./plugin/dist
-   pip install msmonitor_plugin-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
+   pip install mindstudio_monitor-{mindstudio_version}-cp{python_version}-cp{python_version}-linux_{system_architecture}.whl
    ```
 
    安装成功打印如下信息：
 
    ```
-   Successfully installed msmonitor-plugin-<version> pybind11-<version>
+   Successfully installed mindstudio_monitor-<version> pybind11-<version>
    ```
 
 ## 卸载
@@ -239,15 +239,15 @@ Successfully installed msmonitor-plugin-<version> pybind11-<version>
 
 可通过which命令查找dyno和dynolog二进制可执行文件所在位置，手动删除这两个文件即可。
 
-**卸载msmonitor_plugin**
+**卸载mindstudio_monitor**
 
 ```
-pip uninstall msmonitor-plugin
+pip uninstall mindstudio_monitor
 ```
 
 ## 升级
 
-msMonitor不支持直接升级，需要先完成[卸载](#卸载)后再重新[安装](#msMonitor工具安装指南)。
+mindstudio_monitor不支持直接升级，需要先完成[卸载](#卸载)后再重新[安装](#mindstudio_monitor工具安装指南)。
 
 ## 日志
 
