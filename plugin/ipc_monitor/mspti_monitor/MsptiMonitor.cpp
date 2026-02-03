@@ -176,6 +176,62 @@ std::set<msptiActivityKind> MsptiMonitor::GetEnabledActivities()
     return enabledActivities_;
 }
 
+void MsptiMonitor::SetFilterItems(const msptiFilterItems& filterItems)
+{
+    std::lock_guard<std::mutex> lock(filterMtx_);
+    filterItems_ = filterItems;
+}
+
+bool MsptiMonitor::ShouldKeepRecord(msptiActivity *record)
+{
+    if (record == nullptr) {
+        LOG(ERROR) << "MsptiData record is null";
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(filterMtx_);
+    if (filterItems_.empty() || FILTER_WHITE_LIST.find(record->kind) != FILTER_WHITE_LIST.end()) {
+        return true;
+    }
+    auto it = filterItems_.find(record->kind);
+    if (it == filterItems_.end()) {
+        return false;
+    }
+    std::string opName;
+    switch (record->kind) {
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_API: {
+            auto* data = ReinterpretConvert<msptiActivityApi*>(record);
+            opName = (data != nullptr) ? data->name : "";
+            break;
+        }
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_COMMUNICATION: {
+            auto* data = ReinterpretConvert<msptiActivityCommunication*>(record);
+            opName = (data != nullptr) ? data->name : "";
+            break;
+        }
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_KERNEL: {
+            auto* data = ReinterpretConvert<msptiActivityKernel*>(record);
+            opName = (data != nullptr) ? data->name : "";
+            break;
+        }
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER: {
+            auto* data = ReinterpretConvert<msptiActivityMarker*>(record);
+            opName = (data != nullptr) ? data->name : "";
+            break;
+        }
+        default:
+            return false;
+    }
+    if (opName.empty()) {
+        return false;
+    }
+    for (const auto& filterOp : it->second) {
+        if (!filterOp.empty() && opName.find(filterOp) != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void MsptiMonitor::Run()
 {
     if (msptiSubscribe(&subscriber_, nullptr, nullptr) != MSPTI_SUCCESS) {
@@ -254,7 +310,7 @@ void MsptiMonitor::BufferComplete(uint8_t *buffer, size_t size, size_t validSize
         msptiResult status = MSPTI_SUCCESS;
         do {
             status = msptiActivityGetNextRecord(buffer, validSize, &record);
-            if (status == MSPTI_SUCCESS) {
+            if (status == MSPTI_SUCCESS && GetInstance()->ShouldKeepRecord(record)) {
                 BufferConsume(record);
             } else if (status == MSPTI_ERROR_MAX_LIMIT_REACHED) {
                 break;
