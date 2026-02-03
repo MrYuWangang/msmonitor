@@ -17,6 +17,7 @@
 #define INPUT_PARSER_H
 
 #include <unordered_map>
+#include <unordered_set>
 #include <string>
 #include <set>
 #include "mspti.h"
@@ -33,6 +34,7 @@ struct MsptiMonitorCfg {
     bool isMonitor;
     std::string savePath;
     std::string export_type;
+    msptiFilterItems filterItems;
 };
 
 
