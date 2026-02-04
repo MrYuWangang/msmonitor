@@ -74,6 +74,7 @@ private:
     std::string export_type_;
     std::shared_ptr<MsptiDataProcessBase> dataProcessor_{nullptr};
     std::unordered_map<std::string, std::string> clusterConfigData_;
+    std::chrono::steady_clock::time_point lastFlushTime_;
 };
 } // namespace ipc_monitor
 } // namespace dynolog_npu
