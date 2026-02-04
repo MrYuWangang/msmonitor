@@ -45,6 +45,10 @@ public:
     bool CheckAndSetSavePath(const std::string& path);
     bool IsMetricMode() const { return savePath_.empty(); }
     void SetExportType(const std::string& type) { export_type_ = type; }
+    void SetDataProcessor(std::shared_ptr<MsptiDataProcessBase> dataProcessor)
+    {
+        dataProcessor_ = dataProcessor;
+    }
     void SetClusterConfigData(const std::unordered_map<std::string, std::string>& configData)
     {
         clusterConfigData_ = configData;
