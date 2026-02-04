@@ -42,6 +42,10 @@ const std::vector<std::tuple<uint16_t, std::string>> HCCL_DATA_TYPE = {
     {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP64, "FP64"},
     {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_BFP16, "BFP16"},
     {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT128, "INT128"},
+    {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_HIF8, "HIF8"},
+    {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E4M3, "FP8E4M3"},
+    {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E5M2, "FP8E5M2"},
+    {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP8E8M0, "FP8E8M0"},
     {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INVALID_TYPE, "INVALID_TYPE"}
 };
 
@@ -62,6 +66,7 @@ const std::vector<std::tuple<std::string, std::string>> META_DATA = {
 };
 
 constexpr uint16_t API_NODE_TYPE = 10000;
+constexpr uint16_t RUNTIME_API_NODE_TYPE = 5000;
 const std::vector<std::tuple<uint16_t, std::string>> API_TYPE = {
     {5000, "runtime"},
     {5500, "communication"},
@@ -338,6 +343,33 @@ void DBProcessManager::ProcessApiData(msptiActivityApi *record)
     apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, API_NODE_TYPE, globalTid, connectionId, name);
 }
 
+void DBProcessManager::ProcessApi2Data(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    uint64_t name = IdPool::GetInstance()->GetUint64Id(record->name);
+    uint64_t globalTid = ConcatGlobalTid(record->pt.processId, record->pt.threadId);
+    uint64_t connectionId = record->correlationId;
+    apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, static_cast<uint16_t>(record->level),
+        globalTid, connectionId, name);
+}
+
+void DBProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    uint64_t name = IdPool::GetInstance()->GetUint64Id(record->name);
+    uint64_t globalTid = ConcatGlobalTid(record->pt.processId, record->pt.threadId);
+    uint64_t connectionId = record->correlationId;
+    apiData_.emplace_back(static_cast<uint64_t>(record->start), endTime, RUNTIME_API_NODE_TYPE, globalTid, connectionId, name);
+}
+
 std::string DBProcessManager::ConstructCommOpName(const std::string &opName, const std::string &groupName)
 {
     uint64_t opCount = communicationGroupOpCount_[groupName]++;
@@ -481,6 +513,12 @@ ErrCode DBProcessManager::ConsumeMsptiData(msptiActivity *record)
             break;
         case msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER:
             ProcessMstxData(ReinterpretConvert<msptiActivityMarker*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API:
+            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityApi2*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_API2:
+            ProcessApi2Data(ReinterpretConvert<msptiActivityApi2*>(record));
             break;
         default:
             LOG(WARNING) << record->kind << " is not supported for DBProcessManager";
