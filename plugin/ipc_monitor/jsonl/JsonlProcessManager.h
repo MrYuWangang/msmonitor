@@ -49,7 +49,7 @@ public:
     void RunPostTask() override;
 
 private:
-    void ProcessApiData(msptiActivityApi *record);
+    void ProcessApiData(msptiActivityApi *record, const std::string &kind);
     void ProcessCommunicationData(msptiActivityCommunication *record);
     void ProcessKernelData(msptiActivityKernel *record);
     void ProcessMstxData(msptiActivityMarker *record);
