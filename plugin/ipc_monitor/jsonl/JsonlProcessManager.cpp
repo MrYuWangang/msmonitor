@@ -24,28 +24,6 @@ namespace dynolog_npu {
 namespace ipc_monitor {
 namespace jsonl {
 namespace {
-std::string GetCommunicationDataTypeName(msptiCommunicationDataType dataType)
-{
-    static const std::unordered_map<msptiCommunicationDataType, std::string> DATA_TYPE = {
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT8, "INT8"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT16, "INT16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT32, "INT32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT64, "INT64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT8, "UINT8"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT16, "UINT16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT32, "UINT32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_UINT64, "UINT64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP16, "FP16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP32, "FP32"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_FP64, "FP64"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_BFP16, "BFP16"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INT128, "INT128"},
-        {msptiCommunicationDataType::MSPTI_ACTIVITY_COMMUNICATION_INVALID_TYPE, "INVALID_TYPE"}
-    };
-    auto it = DATA_TYPE.find(dataType);
-    return it != DATA_TYPE.end() ? it->second : "INVALID_TYPE";
-}
-
 uint32_t GetRingBufferCapacity()
 {
     constexpr uint32_t DEFAULT_CAPACITY = 1024 * 512;
@@ -137,6 +115,7 @@ void JsonlProcessManager::RunPostTask()
     sessionStartTime_ = 0;
     reportInterval_.store(0);
     deviceSet_.clear();
+    mstxMarkerHostData_.clear();
     mstxRangeHostData_.clear();
     mstxRangeDeviceData_.clear();
     savePath_.clear();
@@ -197,6 +176,46 @@ void JsonlProcessManager::ProcessApiData(msptiActivityApi *record)
         {"processId", static_cast<uint32_t>(record->pt.processId)},
         {"threadId", static_cast<uint32_t>(record->pt.threadId)},
         {"correlationId", static_cast<uint64_t>(record->correlationId)}
+    };
+    dataDumper_.Record(std::make_unique<nlohmann::json>(json));
+}
+
+void JsonlProcessManager::ProcessApi2Data(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    nlohmann::json json = {
+        {"kind", "API2"},
+        {"name", std::string(record->name)},
+        {"startNs", static_cast<uint64_t>(record->start)},
+        {"endNs", endTime},
+        {"processId", static_cast<uint32_t>(record->pt.processId)},
+        {"threadId", static_cast<uint32_t>(record->pt.threadId)},
+        {"correlationId", static_cast<uint64_t>(record->correlationId)},
+        {"level", GetApiLevelName(record->level)}
+    };
+    dataDumper_.Record(std::make_unique<nlohmann::json>(json));
+}
+
+void JsonlProcessManager::ProcessRuntimeApiData(msptiActivityApi2 *record)
+{
+    uint64_t endTime = record->end;
+    if (endTime < sessionStartTime_) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    nlohmann::json json = {
+        {"kind", "RuntimeAPI"},
+        {"name", std::string(record->name)},
+        {"startNs", static_cast<uint64_t>(record->start)},
+        {"endNs", endTime},
+        {"processId", static_cast<uint32_t>(record->pt.processId)},
+        {"threadId", static_cast<uint32_t>(record->pt.threadId)},
+        {"correlationId", static_cast<uint64_t>(record->correlationId)},
+        {"level", GetApiLevelName(record->level)}
     };
     dataDumper_.Record(std::make_unique<nlohmann::json>(json));
 }
@@ -377,6 +396,12 @@ ErrCode JsonlProcessManager::ConsumeMsptiData(msptiActivity *record)
             break;
         case msptiActivityKind::MSPTI_ACTIVITY_KIND_MARKER:
             ProcessMstxData(ReinterpretConvert<msptiActivityMarker*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_RUNTIME_API:
+            ProcessRuntimeApiData(ReinterpretConvert<msptiActivityApi2*>(record));
+            break;
+        case msptiActivityKind::MSPTI_ACTIVITY_KIND_API2:
+            ProcessApi2Data(ReinterpretConvert<msptiActivityApi2*>(record));
             break;
         default:
             LOG(WARNING) << record->kind << " is not supported for JsonlProcessManager";
