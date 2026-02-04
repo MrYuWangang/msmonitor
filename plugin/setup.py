@@ -59,7 +59,7 @@ class CMakeBuild(build_ext):
 
 setup(
     name="mindstudio_monitor",
-    version="26.0.0",
+    version="26.0.0-alpha.1",
     description="mindstudio monitor",
     packages=find_namespace_packages(include=["IPCMonitor*"]),
     include_package_data=True,
