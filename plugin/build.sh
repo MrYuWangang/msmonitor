@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# change to plugin dir
+PLUGIN_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$PLUGIN_DIR"
+
 # install pybind11
 pip install pybind11
 
