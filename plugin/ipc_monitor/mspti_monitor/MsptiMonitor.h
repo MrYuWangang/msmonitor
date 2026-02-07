@@ -77,6 +77,7 @@ private:
     std::set<msptiActivityKind> enabledActivities_;
     std::atomic<bool> checkFlush_{false};
     std::atomic<uint32_t> flushInterval_{0};
+    std::atomic<float> duration_{0.0f};
     std::string savePath_;
     std::string exportType_;
     std::mutex filterMtx_;

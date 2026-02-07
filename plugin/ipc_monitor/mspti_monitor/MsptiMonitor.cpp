@@ -16,6 +16,7 @@
 #include "MsptiMonitor.h"
 
 #include <algorithm>
+#include <thread>
 #include <unistd.h>
 #include <unordered_map>
 #include <nlohmann/json.hpp>
@@ -186,6 +187,15 @@ void MsptiMonitor::SetFlushInterval(uint32_t interval)
     }
 }
 
+void MsptiMonitor::SetDuration(float duration)
+{
+    if (start_.load()) {
+        LOG(WARNING) << "Can not set or modify duration when npu_monitor is running";
+        return;
+    }
+    duration_.store(duration);
+}
+
 bool MsptiMonitor::IsStarted()
 {
     return start_.load();
@@ -277,24 +287,32 @@ void MsptiMonitor::Run()
         LOG(ERROR) << "MsptiMonitor run failed, msptiActivityRegisterCallbacks failed";
         return;
     }
+    auto startTime = std::chrono::steady_clock::now();
+    auto lastFlushTime = startTime;
     while (true) {
-        std::unique_lock<std::mutex> lock(cvMtx_);
-        if (flushInterval_.load() > 0) {
-            cv_.wait_for(lock, std::chrono::seconds(flushInterval_.load()),
-                         [&]() { return checkFlush_.load() || !start_.load();});
-        } else {
-            cv_.wait(lock, [&]() { return checkFlush_.load () || !start_.load();});
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+        if (duration_.load() > 0) {
+            auto currentTime = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - startTime).count();
+            if (elapsed >= static_cast<long long>(duration_.load() * 1000)) {
+                break;
+            }
         }
+
+        if (flushInterval_.load() > 0) {
+            auto currentTime = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - lastFlushTime).count();
+            if (elapsed >= static_cast<long long>(flushInterval_.load() * 1000)) {
+                lastFlushTime = currentTime;
+                if (msptiActivityFlushAll(1) != MSPTI_SUCCESS) {
+                    LOG(ERROR) << "MsptiMonitor run msptiActivityFlushAll failed";
+                }
+            }
+        }
+
         if (!start_.load()) {
             break;
-        }
-        if (checkFlush_.load()) {
-            checkFlush_.store(false);
-        }
-        if (flushInterval_.load() > 0) {
-            if (msptiActivityFlushAll(1) != MSPTI_SUCCESS) {
-                LOG(ERROR) << "MsptiMonitor run msptiActivityFlushAll failed";
-            }
         }
     }
     if (msptiUnsubscribe(subscriber_) != MSPTI_SUCCESS) {
