@@ -4,13 +4,13 @@
 pip install pybind11
 
 # build stub
-sh ./stub/build_stub.sh
+sh ./plugin/stub/build_stub.sh
 
 # build msmonitor_plugin wheel
-python3 setup.py bdist_wheel
+python3 ./plugin/setup.py bdist_wheel
 
 # find .whl files in dist
-files=$(find dist -type f -name "*.whl" 2>/dev/null)
+files=$(find ./plugin/dist -type f -name "*.whl" 2>/dev/null)
 count=$(echo "$files" | wc -l)
 if [ "$count" -eq 1 ]; then
     echo "find .whl in dist: $files"

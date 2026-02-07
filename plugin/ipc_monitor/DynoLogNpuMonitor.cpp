@@ -62,6 +62,10 @@ ErrCode DynoLogNpuMonitor::DealMonitorReq(MsptiMonitorCfg& cmd)
         msptiMonitor->SetFlushInterval(cmd.reportIntervals);
     }
 
+    if (cmd.duration != 0.0f) {
+        msptiMonitor->SetDuration(cmd.duration);
+    }
+
     if (cmd.monitorStart && !msptiMonitor->IsStarted()) {
         if (!cmd.savePath.empty() && !msptiMonitor->CheckAndSetSavePath(cmd.savePath)) {
             LOG(ERROR) << "Invalid log path, mspti monitor start failed";
