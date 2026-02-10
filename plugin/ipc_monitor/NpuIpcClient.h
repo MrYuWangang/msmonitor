@@ -41,6 +41,7 @@ const std::string MSG_TYPE_DATA = "data";
 
 // 状态上报信息
 const std::string PROFILER_STATUS = "profiler_status";
+const std::string PROFILER_STAGE = "profiler_stage";
 const std::string CURRENT_STEP = "current_step";
 const std::string START_STEP = "start_step";
 const std::string STOP_STEP = "stop_step";

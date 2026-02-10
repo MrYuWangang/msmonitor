@@ -57,6 +57,7 @@ private:
     void ProcessMstxDeviceData(msptiActivityMarker *record);
     bool SaveData();
     bool SaveParallelGroupData();
+    bool SaveProcessName();
     bool SaveRankDeviceData();
 
 private:
