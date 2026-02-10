@@ -242,7 +242,7 @@ MindStudio Monitor产品的使用许可证，具体请参见[LICENSE](./LICENSE)
 
 ## 致谢
 
-msMonitor由华为公司的下列部门联合贡献 ：
+msMonitor由华为公司的下列部门联合贡献：
 
 华为公司：
 
