@@ -191,6 +191,14 @@ bool MsptiMonitor::IsStarted()
     return start_.load();
 }
 
+void MsptiMonitor::SetProfilerStage(const std::string& stage)
+{
+    profilerStage_ = stage;
+    if (dataProcessor_ != nullptr) {
+        dataProcessor_->OnProfilerStageUpdate(stage);
+    }
+}
+
 std::set<msptiActivityKind> MsptiMonitor::GetEnabledActivities()
 {
     std::lock_guard<std::mutex> lock(activityMtx_);

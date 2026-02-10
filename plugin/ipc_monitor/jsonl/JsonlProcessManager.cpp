@@ -17,8 +17,11 @@
 #include "jsonl/JsonlProcessManager.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include "singleton.h"
 #include "MsptiMonitor.h"
+#include "utils.h"
 
 namespace dynolog_npu {
 namespace ipc_monitor {
@@ -101,6 +104,16 @@ void JsonlProcessManager::RunPreTask()
     dataDumper_.Start();
     LOG(INFO) << "JsonlProcessManager data dump max interval: " << maxInterval
               << ", ring buffer capacity: " << capacity;
+
+    std::string stage = MsptiMonitor::GetInstance()->GetProfilerStage();
+    SaveStage(stage, sessionStartTime_);
+    SaveProcessName();
+}
+
+void JsonlProcessManager::OnProfilerStageUpdate(const std::string& stage)
+{
+    std::lock_guard<std::mutex> lock(dataMutex_);
+    SaveStage(stage, getCurrentTimestamp64());
 }
 
 void JsonlProcessManager::ExecuteTask()
@@ -135,6 +148,26 @@ bool JsonlProcessManager::SaveData()
     return true;
 }
 
+bool JsonlProcessManager::SaveStage(const std::string& stage, uint64_t timestamp)
+{
+    if (stage.empty()) {
+        return false;
+    }
+    nlohmann::json json = {
+        {"kind", "Marker"},
+        {"sourceKind", "Host"},
+        {"name", stage},
+        {"startNs", timestamp},
+        {"endNs", timestamp},
+        {"domain", "stage"},
+        {"processId", static_cast<uint32_t>(GetProcessId())},
+        {"threadId", static_cast<uint32_t>(syscall(SYS_gettid))},
+        {"id", 0}
+    };
+    dataDumper_.Record(std::make_unique<nlohmann::json>(std::move(json)));
+    return true;
+}
+
 bool JsonlProcessManager::SaveParallelGroupData()
 {
     const std::string parallel_group_info_key = "parallel_group_info";
@@ -147,6 +180,19 @@ bool JsonlProcessManager::SaveParallelGroupData()
     nlohmann::json json = {
         {"kind", parallel_group_info_key},
         {"value", iter->second}
+    };
+    dataDumper_.Record(std::make_unique<nlohmann::json>(json));
+    return true;
+}
+
+bool JsonlProcessManager::SaveProcessName()
+{
+    std::string processName = GetProcessName();
+    if (processName.empty()) {
+        return false;
+    }
+    nlohmann::json json = {
+        {"process_name", processName}
     };
     dataDumper_.Record(std::make_unique<nlohmann::json>(json));
     return true;

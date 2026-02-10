@@ -116,6 +116,27 @@ int32_t GetProcessId()
     return pid;
 }
 
+std::string GetProcessName()
+{
+    std::string name;
+    std::string path = "/proc/self/comm";
+    if (!PathUtils::IsFileExist(path)) {
+        return name;
+    }
+    std::string resolvedPath = PathUtils::RealPath(path);
+    if (resolvedPath.empty()) {
+        return name;
+    }
+    std::ifstream commFile(resolvedPath);
+    if (commFile.is_open()) {
+        std::getline(commFile, name);
+        if (!name.empty() && name.back() == '\n') {
+            name.pop_back();
+        }
+    }
+    return name;
+}
+
 bool ParseProcStat(const std::string& line, std::string& command, int& parentPid)
 {
     size_t lparen = line.find('(');

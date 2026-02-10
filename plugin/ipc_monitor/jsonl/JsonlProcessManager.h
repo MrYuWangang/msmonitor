@@ -44,6 +44,7 @@ public:
     ~JsonlProcessManager() = default;
     ErrCode ConsumeMsptiData(msptiActivity *record) override;
     void SetReportInterval(uint32_t interval) override;
+    void OnProfilerStageUpdate(const std::string& stage) override;
     void RunPreTask() override;
     void ExecuteTask() override;
     void RunPostTask() override;
@@ -56,7 +57,9 @@ private:
     void ProcessMstxHostData(msptiActivityMarker *record);
     void ProcessMstxDeviceData(msptiActivityMarker *record);
     bool SaveData();
+    bool SaveStage(const std::string& stage, uint64_t timestamp);
     bool SaveParallelGroupData();
+    bool SaveProcessName();
     bool SaveRankDeviceData();
 
 private:
