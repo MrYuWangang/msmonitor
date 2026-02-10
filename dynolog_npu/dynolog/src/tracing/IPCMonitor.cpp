@@ -265,6 +265,14 @@ void IPCMonitor::updateLibkinetoStatus(
     try {
         if (status != nullptr) {
             LibkinetoConfigManager::getInstance()->updateNpuStatus(*status, msgType);
+            if (status->stage[0] != '\0') {
+                if (logger_) {
+                    logger_->logStr("stage", status->stage);
+                    logger_->logUint("timestamp", std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::system_clock::now().time_since_epoch()).count());
+                    logger_->finalize();
+                }
+            }
         }
     } catch (const std::runtime_error& ex) {
     LOG(ERROR) << "Kineto config manager exception when updateNpuStatus: " << ex.what();
