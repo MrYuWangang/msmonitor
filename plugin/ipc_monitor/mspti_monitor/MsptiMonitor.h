@@ -57,6 +57,8 @@ public:
     void SetFilterItems(const msptiFilterItems& filterItems);
     bool ShouldKeepRecord(msptiActivity *record);
     const std::unordered_map<std::string, std::string>& GetClusterConfigData() const { return clusterConfigData_; }
+    void SetProfilerStage(const std::string& stage);
+    std::string GetProfilerStage() const { return profilerStage_; }
 
 private:
     static void BufferRequest(uint8_t **buffer, size_t *size, size_t *maxNumRecords);
@@ -83,6 +85,7 @@ private:
     msptiFilterItems filterItems_;
     std::shared_ptr<MsptiDataProcessBase> dataProcessor_{nullptr};
     std::unordered_map<std::string, std::string> clusterConfigData_;
+    std::string profilerStage_;
 };
 } // namespace ipc_monitor
 } // namespace dynolog_npu
