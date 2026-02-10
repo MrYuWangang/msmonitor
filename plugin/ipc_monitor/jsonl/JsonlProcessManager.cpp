@@ -17,6 +17,8 @@
 #include "jsonl/JsonlProcessManager.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include "singleton.h"
 #include "MsptiMonitor.h"
 
@@ -101,6 +103,22 @@ void JsonlProcessManager::RunPreTask()
     dataDumper_.Start();
     LOG(INFO) << "JsonlProcessManager data dump max interval: " << maxInterval
               << ", ring buffer capacity: " << capacity;
+
+    std::string stage = MsptiMonitor::GetInstance()->GetProfilerStage();
+    if (!stage.empty()) {
+        nlohmann::json json = {
+            {"kind", "Marker"},
+            {"sourceKind", "Host"},
+            {"name", stage},
+            {"startNs", sessionStartTime_},
+            {"endNs", sessionStartTime_},
+            {"domain", "stage"},
+            {"processId", static_cast<uint32_t>(getpid())},
+            {"threadId", static_cast<uint32_t>(syscall(SYS_gettid))},
+            {"id", 0}
+        };
+        dataDumper_.Record(std::make_unique<nlohmann::json>(json));
+    }
 }
 
 void JsonlProcessManager::ExecuteTask()
