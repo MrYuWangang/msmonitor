@@ -19,6 +19,7 @@
 #include <glog/logging.h>
 #include "MonitorBase.h"
 #include "DynoLogNpuMonitor.h"
+#include "MsptiMonitor.h"
 
 namespace dynolog_npu {
 namespace ipc_monitor {
@@ -42,6 +43,18 @@ int32_t GetInt32FromMap(
             return default_val;
         }
         return val;
+    }
+    return default_val;
+}
+
+std::string GetStringFromMap(
+    const std::unordered_map<std::string, std::string>& map,
+    const std::string& key,
+    const std::string& default_val = ""
+) {
+    auto it = map.find(key);
+    if (it != map.end()) {
+        return it->second;
     }
     return default_val;
 }
@@ -92,6 +105,14 @@ public:
         npuStatus.currentStep = GetInt32FromMap(status, CURRENT_STEP);
         npuStatus.startStep = GetInt32FromMap(status, START_STEP);
         npuStatus.stopStep = GetInt32FromMap(status, STOP_STEP);
+        std::string stage = GetStringFromMap(status, PROFILER_STAGE);
+        if (!stage.empty()) {
+            LOG(ERROR) << "UpdateProfilerStatus report stage: " << stage;
+            MsptiMonitor::GetInstance()->SetProfilerStage(stage);
+        } else {
+            LOG(ERROR) << "UpdateProfilerStatus stage is empty, skip reporting";
+        }
+
         if (npuStatus.status == PROFILER_STATUS::UNINITIALIZED) {
             DynoLogNpuMonitor::GetInstance()->UpdateNpuStatus(npuStatus, MSG_TYPE_TRACE_STATUS);
             DynoLogNpuMonitor::GetInstance()->UpdateNpuStatus(npuStatus, MSG_TYPE_MONITOR_STATUS);

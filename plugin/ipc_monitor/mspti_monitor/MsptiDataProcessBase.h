@@ -30,6 +30,7 @@ public:
     virtual void EnableKindSwitch(msptiActivityKind kind, bool flag) {}
     virtual ErrCode ConsumeMsptiData(msptiActivity *record) { return ErrCode::SUC; }
     virtual void SetReportInterval(uint32_t interval) {}
+    virtual void OnProfilerStageUpdate(const std::string& stage) {}
 };
 } // namespace ipc_monitor
 } // namespace dynolog_npu

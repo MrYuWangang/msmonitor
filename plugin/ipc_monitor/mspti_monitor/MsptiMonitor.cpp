@@ -191,6 +191,20 @@ bool MsptiMonitor::IsStarted()
     return start_.load();
 }
 
+void MsptiMonitor::SetProfilerStage(const std::string& stage)
+{
+    LOG(ERROR) << "MsptiMonitor SetProfilerStage, stage=" << stage
+               << ", started=" << start_.load()
+               << ", dataProcessor=" << (dataProcessor_ != nullptr ? "ready" : "null");
+    profilerStage_ = stage;
+    if (dataProcessor_ != nullptr) {
+        LOG(ERROR) << "MsptiMonitor forward stage update to dataProcessor";
+        dataProcessor_->OnProfilerStageUpdate(stage);
+    } else {
+        LOG(ERROR) << "MsptiMonitor cache stage only, dataProcessor is null";
+    }
+}
+
 std::set<msptiActivityKind> MsptiMonitor::GetEnabledActivities()
 {
     std::lock_guard<std::mutex> lock(activityMtx_);
