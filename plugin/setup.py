@@ -61,7 +61,7 @@ class CMakeBuild(build_ext):
 class CustomBuildPy(build_py):
 
     def run(self):
-        super().run()
+        super().run() #
 
         source_dir = os.path.join(os.path.dirname(__file__), 'IPCMonitor')
         target_dir = os.path.join(self.build_lib, 'msmonitor')
