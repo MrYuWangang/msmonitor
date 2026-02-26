@@ -26,7 +26,6 @@ DynoLogNpuMonitor::DynoLogNpuMonitor()
 {
     // init glog
     InitMsMonitorLog();
-    msptiActivityDisableMarkerDomain("communication");  // filter inner communication marker data for now
 }
 
 bool DynoLogNpuMonitor::Init()

@@ -278,6 +278,10 @@ void MsptiMonitor::Run()
         LOG(ERROR) << "MsptiMonitor run failed, msptiActivityRegisterCallbacks failed";
         return;
     }
+    // filter inner communication marker data for now
+    if (msptiActivityDisableMarkerDomain("communication") != MSPTI_SUCCESS) {
+        LOG(WARNING) << "MsptiMonitor call msptiActivityDisableMarkerDomain to disable communication domain failed";
+    }
     auto startTime = std::chrono::steady_clock::now();
     auto lastFlushTime = startTime;
     auto isDurationExpired = false;
