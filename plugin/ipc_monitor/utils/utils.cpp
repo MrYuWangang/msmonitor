@@ -506,8 +506,15 @@ bool PathUtils::IsOwner(const std::string &path)
 int GetRankId()
 {
     static int rankId = []() -> int {
-        pybind11::gil_scoped_acquire gil;
-        return pybind11::module::import("IPCMonitor.utils").attr("get_rank_id")().cast<int>();
+        try {
+            pybind11::gil_scoped_acquire gil;
+            int id = pybind11::module::import("IPCMonitor.utils").attr("get_rank_id")().cast<int>();
+            LOG(INFO) << "GetRankId: " << id;
+            return id;
+        } catch (const std::exception& e) {
+            LOG(ERROR) << "GetRankId failed: " << e.what();
+            return -1;
+        }
     }();
     return rankId;
 }
