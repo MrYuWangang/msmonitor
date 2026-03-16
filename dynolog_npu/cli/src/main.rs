@@ -235,6 +235,12 @@ enum Command {
         /// Domains that do not need to be enabled in mstx mode.
         #[clap(long)]
         mstx_domain_exclude: Option<String>,
+        /// Whether to enable rank_list.
+        #[clap(long, action)]
+        is_rank: bool,
+        /// Rank list to collect data.
+        #[clap(long)]
+        rank_list: Option<String>,
     },
     /// Ascend MSPTI Monitor
     NpuMonitor {
@@ -710,6 +716,8 @@ fn main() -> Result<()> {
             sys_interconnection,
             mstx_domain_include,
             mstx_domain_exclude,
+            is_rank,
+            rank_list,
         } => {
             if let Some(value) = &mstx_domain_include {
                 if let Err(err_msg) = validate_string_max_len(value) {
@@ -758,6 +766,8 @@ fn main() -> Result<()> {
                 sys_interconnection,
                 mstx_domain_include,
                 mstx_domain_exclude,
+                is_rank,
+                rank_list,
             };
             let trace_config = NpuTraceConfig {
                 log_file,

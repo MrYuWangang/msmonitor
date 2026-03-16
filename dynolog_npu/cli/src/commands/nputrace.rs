@@ -67,6 +67,8 @@ pub struct NpuTraceOptions {
     pub sys_interconnection: bool,
     pub mstx_domain_include: Option<String>,
     pub mstx_domain_exclude: Option<String>,
+    pub is_rank: bool,
+    pub rank_list: Option<String>,
 }
 
 impl NpuTraceOptions {
@@ -93,7 +95,9 @@ PROFILE_HOST_SYS={}
 PROFILE_SYS_IO={}
 PROFILE_SYS_INTERCONNECTION={}
 PROFILE_MSTX_DOMAIN_INCLUDE={}
-PROFILE_MSTX_DOMAIN_EXCLUDE={}"#,
+PROFILE_MSTX_DOMAIN_EXCLUDE={}
+PROFILE_IS_RANK={}
+PROFILE_RANK_LIST={}"#,
             self.record_shapes,
             self.profile_memory,
             self.with_stack,
@@ -114,7 +118,9 @@ PROFILE_MSTX_DOMAIN_EXCLUDE={}"#,
             self.sys_io,
             self.sys_interconnection,
             self.mstx_domain_include.clone().map_or("None".to_string(), |v| v.to_string()),
-            self.mstx_domain_exclude.clone().map_or("None".to_string(), |v| v.to_string())
+            self.mstx_domain_exclude.clone().map_or("None".to_string(), |v| v.to_string()),
+            self.is_rank,
+            self.rank_list.clone().map_or("None".to_string(), |v| v.to_string()),
         )
     }
 }
@@ -255,6 +261,8 @@ ACTIVITIES_ITERATIONS=1000"#
                 sys_interconnection: true,
                 mstx_domain_include: "domain1".to_string(),
                 mstx_domain_exclude: "domain2".to_string(),
+                is_rank: true,
+                rank_list: "0,1,2,3".to_string(),
             },
         };
         assert_eq!(
@@ -282,7 +290,9 @@ PROFILE_HOST_SYS=cpu
 PROFILE_SYS_IO=true
 PROFILE_SYS_INTERCONNECTION=true
 PROFILE_MSTX_DOMAIN_INCLUDE=domain1
-PROFILE_MSTX_DOMAIN_EXCLUDE=domain2"#
+PROFILE_MSTX_DOMAIN_EXCLUDE=domain2
+PROFILE_IS_RANK=true
+PROFILE_RANK_LIST=0,1,2,3"#
         );
     }
 }
