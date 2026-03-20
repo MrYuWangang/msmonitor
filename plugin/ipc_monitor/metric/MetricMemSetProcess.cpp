@@ -21,7 +21,7 @@ namespace dynolog_npu {
 namespace ipc_monitor {
 namespace metric {
 
-std::string MemSetMetric::seriesToJson()
+std::string MemSetMetric::seriesToJson() const
 {
     nlohmann::json jsonMsg;
     jsonMsg["kind"] = "MemSet";
@@ -78,7 +78,7 @@ std::vector<MemSetMetric> MetricMemSetProcess::AggregatedData()
     return ans;
 }
 
-void MetricMemSetProcess::SendProcessMessage()
+void MetricMemSetProcess::SendProcessMessage() const
 {
     auto afterAggregated = AggregatedData();
     for (auto& metric: afterAggregated) {
