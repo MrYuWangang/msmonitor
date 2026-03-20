@@ -78,7 +78,7 @@ std::vector<MemSetMetric> MetricMemSetProcess::AggregatedData()
     return ans;
 }
 
-void MetricMemSetProcess::SendProcessMessage()
+void MetricMemSetProcess::SendProcessMessage() const
 {
     auto afterAggregated = AggregatedData();
     for (auto& metric: afterAggregated) {

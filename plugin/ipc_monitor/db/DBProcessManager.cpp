@@ -138,7 +138,7 @@ void IdPool::Clear()
     uint64Index_ = 0;
 }
 
-bool IdPool::IsEmpty()
+bool IdPool::IsEmpty() const
 {
     std::lock_guard<std::mutex> lock(uint64IdMapMutex_);
     return uint64IdMap_.empty();
