@@ -101,7 +101,7 @@ public:
     uint64_t GetUint64Id(const std::string &key);
     StringIdFormat GetStringIdData();
     void Clear();
-    bool IsEmpty();
+    bool IsEmpty() const;
 
 private:
     std::mutex uint64IdMapMutex_;
@@ -138,7 +138,7 @@ void IdPool::Clear()
     uint64Index_ = 0;
 }
 
-bool IdPool::IsEmpty()
+bool IdPool::IsEmpty() const
 {
     std::lock_guard<std::mutex> lock(uint64IdMapMutex_);
     return uint64IdMap_.empty();
