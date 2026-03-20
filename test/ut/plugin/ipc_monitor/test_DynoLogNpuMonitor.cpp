@@ -10,7 +10,7 @@ protected:
         monitor_ = DynoLogNpuMonitor::GetInstance();
     }
 
-    void TearDown() override { }
+    void TearDown() override const { }
 
     DynoLogNpuMonitor* monitor_;
 };
