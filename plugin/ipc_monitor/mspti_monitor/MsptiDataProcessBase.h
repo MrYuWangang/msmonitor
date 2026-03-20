@@ -26,7 +26,7 @@ class MsptiDataProcessBase : public TimerTask {
 public:
     explicit MsptiDataProcessBase(const std::string& name) : TimerTask(name, DEFAULT_FLUSH_INTERVAL) {}
     ~MsptiDataProcessBase() = default;
-    void ExecuteTask() override {}
+    void ExecuteTask() override const {}
     virtual void EnableKindSwitch(msptiActivityKind kind, bool flag) {}
     virtual ErrCode ConsumeMsptiData(msptiActivity *record) { return ErrCode::SUC; }
     virtual void SetReportInterval(uint32_t interval) {}

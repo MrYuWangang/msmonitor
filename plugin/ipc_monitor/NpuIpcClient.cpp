@@ -45,7 +45,7 @@ bool IpcClient::RegisterInstance(int32_t npu)
     return true;
 }
 
-bool IpcClient::SendNpuStatus(const NpuStatus& npuStatus, const std::string& msgType) 
+bool IpcClient::SendNpuStatus(const NpuStatus& status, const std::string& msgType) 
 {
     std::unique_ptr<Message> message = Message::ConstructMessage(npuStatus, msgType);
     try {
