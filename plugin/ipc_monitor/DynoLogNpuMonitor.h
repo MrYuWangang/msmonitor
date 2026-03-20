@@ -40,7 +40,7 @@ public:
         npuId_ = id;
     }
 
-    IpcClient *GetIpcClient()
+    IpcClient *GetIpcClient() const
     {
         return &ipcClient_;
     }

@@ -153,7 +153,7 @@ public:
     IpcClient() = default;
     bool Init();
     bool RegisterInstance(int32_t npu);
-    bool SendNpuStatus(const NpuStatus& status, const std::string& msgType);
+    bool SendNpuStatus(const NpuStatus& npuStatus, const std::string& msgType);
     std::string IpcClientNpuConfig();
     bool SyncSendMessage(const Message &message, const std::string &destName, int numRetry = 10,
         int seepTimeUs = 10000);

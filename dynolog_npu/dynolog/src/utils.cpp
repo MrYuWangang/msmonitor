@@ -175,8 +175,8 @@ bool IsRoot()
 
 class JsonDepthCheckSAX : public nlohmann::json::json_sax_t {
 public:
-    bool null() override { return true; }
-    bool boolean(bool) override { return true; }
+    bool null() const override { return true; }
+    bool boolean(bool) const override { return true; }
     bool number_integer(nlohmann::json::number_integer_t) override { return true; }
     bool number_unsigned(nlohmann::json::number_unsigned_t) override { return true; }
     bool number_float(nlohmann::json::number_float_t, const std::string &) override { return true; }
