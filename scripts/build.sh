@@ -18,8 +18,9 @@ git-fetch-with-cli = true
 [build]
 rustflags = [
     "-C", "relocation_model=pie",
-    "-C", "link-args=-Wl,-z,now",
-    "-C", "link-args=-Wl,-z,relro",
+    "-C", "stack-protector=all",
+    "-C", "link-args=-D_FORTIFY_SOURCE=2",
+    "-C", "link-args=-Wl,-z,now,-z,relro",
     "-C", "strip=symbols",
     "-C", "overflow_checks",
     "-C", "link-args=-static-libgcc",
