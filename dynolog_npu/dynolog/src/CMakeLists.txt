@@ -32,12 +32,14 @@ endif()
 
 target_compile_options(dynolog_lib PRIVATE
     -fPIC
+    -fPIE
     -fstack-protector-all
     -ftrapv
 )
 
 target_link_options(dynolog_lib PRIVATE
     -Wl,-z,relro,-z,now,-z,noexecstack
+    -pie
     -s
 )
 
@@ -66,11 +68,13 @@ target_link_libraries(dynolog PRIVATE dynolog_lib dynolog_rpc_lib)
 
 target_compile_options(dynolog PRIVATE
     -fPIC
+    -fPIE
     -fstack-protector-all
     -ftrapv
 )
 
 target_link_options(dynolog PRIVATE
     -Wl,-z,relro,-z,now,-z,noexecstack
+    -pie
     -s
 )
