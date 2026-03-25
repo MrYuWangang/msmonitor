@@ -72,5 +72,6 @@ target_compile_options(dynolog PRIVATE
 
 target_link_options(dynolog PRIVATE
     -Wl,-z,relro,-z,now,-z,noexecstack
+    -pie
     -s
 )
