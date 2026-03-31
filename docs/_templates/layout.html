@@ -1,0 +1,6 @@
+{% extends "!layout.html" %}
+
+{% block extrahead %}
+{{ super() }}
+<!--window.SPHINX_CONTEXT = { gitcode_url: {{ gitcode_url | tojson if gitcode_url else 'null' }} };-->
+{% endblock %}
